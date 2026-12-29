@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fanaticos GT — Inteligencia y Estadística Deportiva</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cobalt: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
+            coral: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f8fafc; color: #0f172a; }
+    th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+    th.sortable:hover { color: #1d4ed8; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-cobalt-700 text-white flex items-center justify-center font-display font-extrabold text-sm tracking-tight">
+          FG
+        </div>
+        <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">
+          FANATICOS <span class="text-coral-600">GT</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
+        <a href="#tendencias" class="px-3 py-2 rounded-lg text-cobalt-700 bg-cobalt-50">Radar de Probabilidades</a>
+        <a href="#explorador" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Explorador de Datos</a>
+        <a href="#comunidad" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Comunidad</a>
+      </nav>
+
+      <a href="#comunidad" class="inline-flex items-center gap-1.5 bg-coral-600 hover:bg-coral-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm">
+        <span>Unirme a Telegram</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 flex-1 w-full">
+
+    <!-- HERO -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+      <div class="max-w-3xl space-y-3">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 leading-[1.08] tracking-tight">
+          Fútbol europeo analizado a fondo, <span class="text-cobalt-700">jornada a jornada.</span>
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+          Consulta probabilidades estadísticas, promedios por 90 minutos, rendimiento de equipos en casa o de visita, atajadas de porteros y tendencias de árbitros en un solo lugar.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: RADAR DE PROBABILIDADES Y TENDENCIAS -->
+    <section id="tendencias" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-2">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
+            Radar de Probabilidades y Tendencias
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Filtra por liga, mercado, equipo, probabilidad mínima o cumplimiento reciente.
+          </p>
+        </div>
+        <div class="text-xs font-medium text-slate-500" id="lastUpdateText">Actualizado: Hoy</div>
+      </div>
+
+      <!-- Barra de Segmentadores del Radar -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="leagueFilters">
+          <button onclick="setLeague('ALL')" data-league="ALL" class="league-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white">Todas (8)</button>
+          <button onclick="setLeague('ENG-Premier League')" data-league="ENG-Premier League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Premier League</button>
+          <button onclick="setLeague('ESP-La Liga')" data-league="ESP-La Liga" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">La Liga</button>
+          <button onclick="setLeague('ITA-Serie A')" data-league="ITA-Serie A" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Serie A</button>
+          <button onclick="setLeague('GER-Bundesliga')" data-league="GER-Bundesliga" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Bundesliga</button>
+          <button onclick="setLeague('FRA-Ligue 1')" data-league="FRA-Ligue 1" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Ligue 1</button>
+          <button onclick="setLeague('EUR-Champions League')" data-league="EUR-Champions League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Champions League</button>
+          <button onclick="setLeague('EUR-Europa League')" data-league="EUR-Europa League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Europa League</button>
+          <button onclick="setLeague('EUR-Conference League')" data-league="EUR-Conference League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Conference League</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <select id="marketFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="ALL">Todos los mercados</option>
+            <optgroup label="Jugadores">
+              <option value="Remates al Arco">Remates al Arco (+0.5)</option>
+              <option value="Remates Totales">Remates Totales (+1.5)</option>
+              <option value="Entradas">Entradas / Tackles (+1.5)</option>
+              <option value="Faltas">Faltas Cometidas (+1.5)</option>
+              <option value="Goles / Asistencias">Goles / Asistencias (+0.5)</option>
+              <option value="Pases">Pases Intentados</option>
+            </optgroup>
+            <optgroup label="Porteros">
+              <option value="Atajadas">Atajadas del Portero (+2.5)</option>
+            </optgroup>
+            <optgroup label="Equipos / Partido">
+              <option value="Goles Partido">Goles Partido (+2.5)</option>
+              <option value="Córners">Córners Partido (+8.5)</option>
+              <option value="Tarjetas">Tarjetas Partido (+3.5)</option>
+            </optgroup>
+          </select>
+
+          <select id="radarTeamFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="ALL">Todos los equipos</option>
+          </select>
+
+          <select id="minProbFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="0">Probabilidad: Todas</option>
+            <option value="60">Probabilidad: 60%+</option>
+            <option value="70">Probabilidad: 70%+</option>
+            <option value="80">Probabilidad: 80%+</option>
+          </select>
+
+          <select id="minHitFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="0">Cumplimiento: Todos</option>
+            <option value="60">Cumplimiento: 60%+</option>
+            <option value="70">Cumplimiento: 70%+</option>
+            <option value="80">Cumplimiento: 80%+</option>
+          </select>
+
+          <select id="sortFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="prob">Ordenar: Mayor Probabilidad</option>
+            <option value="hit">Ordenar: Mayor Cumplimiento</option>
+            <option value="p90">Ordenar: Mayor Promedio</option>
+          </select>
+
+          <select id="radarLimitFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="10" selected>Mostrar: Top 10</option>
+            <option value="20">Mostrar: Top 20</option>
+            <option value="40">Mostrar: Top 40</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <input id="radarSearch" type="text" oninput="renderCards()" placeholder="Buscar jugador o equipo en el radar..."
+            class="w-full sm:w-72 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:bg-white focus:outline-none focus:border-cobalt-600" />
+          <div class="flex items-center gap-3">
+            <span id="radarCounter" class="text-xs font-semibold text-slate-500">Mostrando 0 de 0</span>
+            <button onclick="resetRadarFilters()" class="text-xs font-bold text-slate-600 hover:text-cobalt-700 bg-slate-100 hover:bg-cobalt-50 rounded-lg px-3 py-1.5 transition">
+              Limpiar radar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid de Tarjetas -->
+      <div id="cardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- SECCIÓN 2: EXPLORADOR INTERACTIVO DE DATOS -->
+    <section id="explorador" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-slate-900">Explorador de Datos para Armar tus Tickets</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Filtra por competencia, equipo, condición o enfoque de mercado. Haz clic en cualquier columna para ordenar.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold self-start sm:self-auto">
+            <button onclick="setExplorerTab('jugadores')" id="exp-jugadores" class="px-3.5 py-2 rounded-lg bg-white text-cobalt-700 shadow-sm transition">Jugadores p90</button>
+            <button onclick="setExplorerTab('equipos')" id="exp-equipos" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Equipos</button>
+            <button onclick="setExplorerTab('porteros')" id="exp-porteros" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Porteros</button>
+            <button onclick="setExplorerTab('arbitros')" id="exp-arbitros" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Árbitros</button>
+          </div>
+        </div>
+
+        <!-- Segmentadores del Explorador -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-1">
+          <select id="expLeague" onchange="onExplorerLeagueChange()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="ALL">Todas las competencias (8)</option>
+            <option value="Premier League">Premier League</option>
+            <option value="La Liga">La Liga</option>
+            <option value="Serie A">Serie A</option>
+            <option value="Bundesliga">Bundesliga</option>
+            <option value="Ligue 1">Ligue 1</option>
+            <option value="Champions League">Champions League</option>
+            <option value="Europa League">Europa League</option>
+            <option value="Conference League">Conference League</option>
+          </select>
+
+          <select id="expTeam" onchange="renderExplorer()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="ALL">Todos los equipos</option>
+          </select>
+
+          <select id="expView" onchange="renderExplorer()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="ALL">Vista: Todas las métricas</option>
+            <option value="ataque">Enfoque: Ataque y Remates</option>
+            <option value="defensa">Enfoque: Defensa</option>
+            <option value="disciplina">Enfoque: Disciplina</option>
+          </select>
+
+          <select id="expVenue" onchange="renderExplorer()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600 hidden">
+            <option value="todos">Condición: Local y Visita</option>
+            <option value="local">Solo Local</option>
+            <option value="visita">Solo Visita</option>
+          </select>
+
+          <input id="expSearch" type="text" oninput="renderExplorer()" placeholder="Buscar en toda la base..."
+            class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:bg-white focus:outline-none focus:border-cobalt-600" />
+
+          <select id="expLimit" onchange="renderExplorer()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="10">Mostrar: 10 filas</option>
+            <option value="20" selected>Mostrar: 20 filas</option>
+            <option value="40">Mostrar: 40 filas</option>
+            <option value="80">Mostrar: 80 filas</option>
+            <option value="100">Mostrar: 100 filas</option>
+            <option value="200">Mostrar: 200 filas</option>
+            <option value="ALL">Mostrar: Todos</option>
+          </select>
+
+          <button onclick="resetExplorerFilters()" class="text-xs font-bold text-slate-600 hover:text-cobalt-700 bg-slate-100 hover:bg-cobalt-50 rounded-lg px-3 py-2 transition">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+          <span id="explorerCounter">Mostrando 0 de 0 registros</span>
+          <span class="text-[11px] text-slate-400">El buscador consulta la base completa</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200" id="explorerHead"></thead>
+          <tbody class="divide-y divide-slate-100" id="explorerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: COMUNIDAD FANATICOS GT -->
+    <section id="comunidad" class="bg-gradient-to-r from-cobalt-800 to-cobalt-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-block px-2.5 py-1 rounded-md bg-white/10 text-cobalt-100 text-xs font-bold uppercase tracking-wider">
+          Comunidad Fanaticos GT
+        </span>
+        <h3 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+          Recibe los datos clave antes de cada jornada europea
+        </h3>
+        <p class="text-sm text-cobalt-100/90 leading-relaxed">
+          Compartimos los cruces con mayor probabilidad en las 5 grandes ligas y copas UEFA, junto con el reporte semanal de árbitros.
+        </p>
+      </div>
+      <div class="w-full md:w-auto shrink-0">
+        <a href="https://t.me/tu_canal_aqui" target="_blank"
+          class="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-coral-600 hover:bg-coral-700 text-white font-bold text-sm py-3.5 px-7 rounded-xl transition shadow-md">
+          <span>Unirme Gratis a Telegram →</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="font-display font-extrabold text-slate-900">FANATICOS <span class="text-coral-600">GT</span></div>
+      <p class="text-center sm:text-right max-w-xl">
+        Plataforma de estadística y análisis deportivo (+18). No somos una casa de apuestas. Juega con responsabilidad.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Archivo generado automáticamente por motor_picks.py -->
+  <script src="datos_web.js"></script>
+
+  <script>
+    const DEMO_FANATICOS = {
+      actualizado: "Hoy",
+      tendencias: [],
+      tabla_jugadores: [],
+      tabla_equipos: [],
+      tabla_porteros: [],
+      tabla_arbitros: []
+    };
+
+    const DATA = window.DATOS_FANATICOS || DEMO_FANATICOS;
+    let activeLeague = "ALL";
+    let activeExplorer = "jugadores";
+    let sortCol = null;
+    let sortDesc = true;
+
+    function populateRadarTeamDropdown() {
+      const select = document.getElementById("radarTeamFilter");
+      const list = (DATA.tendencias || []).filter(item => activeLeague === "ALL" || item.competencia === activeLeague);
+      const teams = [...new Set(list.map(r => r.equipo).filter(Boolean))].sort();
+      const prev = select.value;
+      select.innerHTML = `<option value="ALL">Todos los equipos (${teams.length})</option>` +
+        teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      if (teams.includes(prev)) select.value = prev;
+    }
+
+    function setLeague(league) {
+      activeLeague = league;
+      document.querySelectorAll(".league-btn").forEach(btn => {
+        const isAct = btn.dataset.league === league;
+        btn.className = isAct
+          ? "league-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white"
+          : "league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100";
+      });
+      populateRadarTeamDropdown();
+      renderCards();
+    }
+
+    function resetRadarFilters() {
+      activeLeague = "ALL";
+      document.getElementById("marketFilter").value = "ALL";
+      document.getElementById("minProbFilter").value = "0";
+      document.getElementById("minHitFilter").value = "0";
+      document.getElementById("sortFilter").value = "prob";
+      document.getElementById("radarLimitFilter").value = "10";
+      document.getElementById("radarSearch").value = "";
+      setLeague("ALL");
+      document.getElementById("radarTeamFilter").value = "ALL";
+      renderCards();
+    }
+
+    function buildMiniChart(values, line) {
+      const maxVal = Math.max(...values, line + 1, 3);
+      return `
+        <div class="relative pt-4 pb-1 px-2 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="flex items-end justify-between gap-1.5 h-20">
+            ${values.map(v => {
+              const hit = v > line;
+              const hPct = Math.max(12, Math.round((v / maxVal) * 100));
+              const barColor = hit ? "bg-emerald-500" : "bg-coral-500/80";
+              return `
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                  <span class="font-mono text-[10px] font-bold ${hit ? 'text-emerald-700' : 'text-coral-600'} mb-0.5">${v}</span>
+                  <div class="w-full max-w-[22px] rounded-t-md ${barColor}" style="height:${hPct}%"></div>
+                </div>`;
+            }).join("")}
+          </div>
+          <div class="flex justify-between items-center mt-1.5 pt-1 border-t border-slate-200/70 text-[10px] text-slate-500">
+            <span>Últimos ${values.length} partidos</span>
+            <span class="font-mono font-bold text-slate-700">Línea: > ${line}</span>
+          </div>
+        </div>`;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const counter = document.getElementById("radarCounter");
+      const mkt = document.getElementById("marketFilter").value;
+      const teamVal = document.getElementById("radarTeamFilter").value;
+      const minProb = Number(document.getElementById("minProbFilter").value) || 0;
+      const minHit = Number(document.getElementById("minHitFilter").value) || 0;
+      const sortBy = document.getElementById("sortFilter").value;
+      const limit = Number(document.getElementById("radarLimitFilter").value) || 10;
+      const q = (document.getElementById("radarSearch").value || "").toLowerCase().trim();
+
+      let list = [...(DATA.tendencias || [])].filter(item => {
+        const matchLeague = activeLeague === "ALL" || item.competencia === activeLeague;
+        const matchMkt = mkt === "ALL" || item.categoria === mkt;
+        const matchTeam = teamVal === "ALL" || item.equipo === teamVal;
+        const matchProb = (Number(item.prob_poisson) || 0) >= minProb;
+        const matchHit = (Number(item.hit_pct) || 0) >= minHit;
+        const matchQ = !q || `${item.jugador} ${item.equipo} ${item.mercado}`.toLowerCase().includes(q);
+        return matchLeague && matchMkt && matchTeam && matchProb && matchHit && matchQ;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === "prob") {
+          return (Number(b.prob_poisson) || 0) - (Number(a.prob_poisson) || 0)
+              || (Number(b.p90) || 0) - (Number(a.p90) || 0);
+        }
+        if (sortBy === "hit") {
+          return (Number(b.hit_pct) || 0) - (Number(a.hit_pct) || 0)
+              || (Number(b.hit_total) || 0) - (Number(a.hit_total) || 0)
+              || (Number(b.hit_count) || 0) - (Number(a.hit_count) || 0)
+              || (Number(b.prob_poisson) || 0) - (Number(a.prob_poisson) || 0);
+        }
+        if (sortBy === "p90") {
+          return (Number(b.p90) || 0) - (Number(a.p90) || 0);
+        }
+        return 0;
+      });
+
+      const visible = list.slice(0, limit);
+      counter.textContent = `Mostrando ${visible.length} de ${list.length}`;
+
+      if (!visible.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No hay registros para esa combinación de filtros.</div>`;
+        return;
+      }
+
+      grid.innerHTML = visible.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-cobalt-300 transition flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-cobalt-50 text-cobalt-700 uppercase">${p.competencia.replace(/^[A-Z]+-/, "")}</span>
+                  <span class="text-slate-500">${p.partido}</span>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1.5 leading-snug">
+                  ${p.jugador} <span class="text-cobalt-700 font-bold">· ${p.mercado}</span>
+                </h3>
+              </div>
+              <div class="text-right shrink-0 bg-cobalt-50 border border-cobalt-200 px-3 py-1.5 rounded-xl">
+                <span class="block text-[10px] font-bold uppercase text-cobalt-700">Probabilidad</span>
+                <span class="font-mono text-base font-extrabold text-cobalt-700">${p.prob_poisson}%</span>
+              </div>
+            </div>
+
+            ${buildMiniChart(p.ultimos || [], p.linea)}
+
+            <p class="text-xs text-slate-600 leading-relaxed">${p.cruce}</p>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Promedio</span>
+                <span class="font-mono text-sm font-bold text-slate-900">${p.p90}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Últ. ${p.hit_total} PJ</span>
+                <span class="font-mono text-sm font-bold text-emerald-700">${p.hit_count}/${p.hit_total} (${p.hit_pct}%)</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Min. Promedio</span>
+                <span class="font-mono text-sm font-bold text-slate-900">${p.mins}'</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function populateTeamDropdown() {
+      const leagueVal = document.getElementById("expLeague").value;
+      const teamSelect = document.getElementById("expTeam");
+      const source = activeExplorer === "jugadores"
+        ? (DATA.tabla_jugadores || [])
+        : activeExplorer === "porteros"
+        ? (DATA.tabla_porteros || [])
+        : (DATA.tabla_equipos || []);
+
+      if (activeExplorer === "arbitros") {
+        teamSelect.disabled = true;
+        teamSelect.innerHTML = `<option value="ALL">No aplica en Árbitros</option>`;
+        return;
+      }
+
+      teamSelect.disabled = false;
+      const filtered = leagueVal === "ALL" ? source : source.filter(r => r.liga === leagueVal);
+      const teams = [...new Set(filtered.map(r => r.equipo).filter(Boolean))].sort();
+      const prev = teamSelect.value;
+      teamSelect.innerHTML = `<option value="ALL">Todos los equipos (${teams.length})</option>` +
+        teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      if (teams.includes(prev)) teamSelect.value = prev;
+    }
+
+    function onExplorerLeagueChange() {
+      populateTeamDropdown();
+      renderExplorer();
+    }
+
+    function resetExplorerFilters() {
+      document.getElementById("expLeague").value = "ALL";
+      document.getElementById("expView").value = "ALL";
+      document.getElementById("expVenue").value = "todos";
+      document.getElementById("expSearch").value = "";
+      document.getElementById("expLimit").value = "20";
+      populateTeamDropdown();
+      document.getElementById("expTeam").value = "ALL";
+      sortCol = null;
+      sortDesc = true;
+      renderExplorer();
+    }
+
+    function setExplorerTab(tab) {
+      activeExplorer = tab;
+      sortCol = null;
+      sortDesc = true;
+      ["jugadores", "equipos", "porteros", "arbitros"].forEach(t => {
+        document.getElementById(`exp-${t}`).className = t === tab
+          ? "px-3.5 py-2 rounded-lg bg-white text-cobalt-700 shadow-sm transition"
+          : "px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      });
+      document.getElementById("expView").classList.toggle("hidden", tab === "arbitros" || tab === "porteros");
+      document.getElementById("expVenue").classList.toggle("hidden", tab !== "equipos");
+      populateTeamDropdown();
+      renderExplorer();
+    }
+
+    function sortByColumn(colKey) {
+      if (sortCol === colKey) {
+        sortDesc = !sortDesc;
+      } else {
+        sortCol = colKey;
+        sortDesc = true;
+      }
+      renderExplorer();
+    }
+
+    function applySort(rows) {
+      if (!sortCol) return rows;
+      return [...rows].sort((a, b) => {
+        const va = a[sortCol] ?? 0;
+        const vb = b[sortCol] ?? 0;
+        if (typeof va === "string") return sortDesc ? vb.localeCompare(va) : va.localeCompare(vb);
+        return sortDesc ? Number(vb) - Number(va) : Number(va) - Number(vb);
+      });
+    }
+
+    function applyLimit(rows) {
+      const limitVal = document.getElementById("expLimit").value;
+      const total = rows.length;
+      const visible = limitVal === "ALL" ? rows : rows.slice(0, Number(limitVal));
+      document.getElementById("explorerCounter").textContent = `Mostrando ${visible.length} de ${total} registros`;
+      return visible;
+    }
+
+    function renderExplorer() {
+      const head = document.getElementById("explorerHead");
+      const body = document.getElementById("explorerBody");
+      const leagueVal = document.getElementById("expLeague").value;
+      const teamVal = document.getElementById("expTeam").value;
+      const viewVal = document.getElementById("expView").value;
+      const venueVal = document.getElementById("expVenue").value;
+      const q = (document.getElementById("expSearch").value || "").toLowerCase().trim();
+      const arrow = (k) => sortCol === k ? (sortDesc ? " ↓" : " ↑") : "";
+
+      if (activeExplorer === "jugadores") {
+        let cols = [{ k: "pj", l: "PJ" }, { k: "mins", l: "Min" }];
+        if (viewVal === "ALL" || viewVal === "ataque") {
+          cols.push(
+            { k: "goles_p90", l: "Goles p90" },
+            { k: "xg_p90", l: "xG p90" },
+            { k: "asist_p90", l: "Asist p90" },
+            { k: "remates_p90", l: "Remates p90", bold: true },
+            { k: "sot_p90", l: "Al Arco p90", accent: "cobalt" }
+          );
+        }
+        if (viewVal === "ALL" || viewVal === "defensa") {
+          cols.push(
+            { k: "pases_p90", l: "Pases p90" },
+            { k: "entradas_p90", l: "Entradas p90", bold: true }
+          );
+        }
+        if (viewVal === "ALL" || viewVal === "disciplina") {
+          cols.push(
+            { k: "faltas_p90", l: "Faltas Com.", accent: "coral" },
+            { k: "faltas_rec_p90", l: "Faltas Rec." },
+            { k: "ama_pct", l: "% Amarilla", suffix: "%" }
+          );
+        }
+
+        head.innerHTML = `<tr>
+          <th class="px-5 py-3 sortable" onclick="sortByColumn('jugador')">Jugador${arrow('jugador')}</th>
+          <th class="px-4 py-3 sortable" onclick="sortByColumn('equipo')">Equipo / Liga${arrow('equipo')}</th>
+          ${cols.map(c => `<th class="px-3 py-3 text-center sortable" onclick="sortByColumn('${c.k}')">${c.l}${arrow(c.k)}</th>`).join("")}
+        </tr>`;
+
+        let allRows = applySort((DATA.tabla_jugadores || []).filter(r =>
+          (leagueVal === "ALL" || r.liga === leagueVal) &&
+          (teamVal === "ALL" || r.equipo === teamVal) &&
+          (!q || `${r.jugador} ${r.equipo} ${r.liga}`.toLowerCase().includes(q))
+        ));
+        let rows = applyLimit(allRows);
+
+        body.innerHTML = rows.length ? rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-bold text-slate-900 whitespace-nowrap">${r.jugador}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.equipo} <span class="text-xs text-slate-400">· ${r.liga}</span></td>
+            ${cols.map(c => {
+              const val = r[c.k] ?? "-";
+              const cls = c.accent === "cobalt" ? "font-bold text-cobalt-700" : c.accent === "coral" ? "font-semibold text-coral-600" : c.bold ? "font-bold text-slate-900" : "text-slate-700";
+              return `<td class="px-3 py-3 text-center font-mono ${cls}">${val}${c.suffix || ""}</td>`;
+            }).join("")}
+          </tr>`).join("") : `<tr><td colspan="${cols.length + 2}" class="p-6 text-center text-slate-500 text-xs">Sin resultados para esos filtros.</td></tr>`;
+
+      } else if (activeExplorer === "equipos") {
+        const golesKey = venueVal === "local" ? "local_goles" : venueVal === "visita" ? "visita_goles" : "goles";
+        const golesLabel = venueVal === "local" ? "Goles Local" : venueVal === "visita" ? "Goles Visita" : "Goles/PJ";
+
+        let cols = [{ k: "pj", l: "PJ" }];
+        if (viewVal === "ALL" || viewVal === "ataque") {
+          cols.push(
+            { k: golesKey, l: golesLabel, accent: "cobalt" },
+            { k: "ov25", l: "% +2.5 Goles", suffix: "%", bold: true },
+            { k: "btts", l: "% Ambos Anotan", suffix: "%" },
+            { k: "remates", l: "Remates/PJ" },
+            { k: "sot", l: "Al Arco/PJ" },
+            { k: "corners_favor", l: "Córners Favor/PJ", bold: true }
+          );
+        }
+        if (viewVal === "ALL" || viewVal === "defensa") {
+          cols.push(
+            { k: "goles_rec", l: "Goles Rec./PJ", accent: "coral" },
+            { k: "corners_contra", l: "Córners Contra/PJ" },
+            { k: "entradas_pj", l: "Entradas/PJ", bold: true }
+          );
+        }
+        if (viewVal === "ALL" || viewVal === "disciplina") {
+          cols.push(
+            { k: "fueras_pj", l: "Fueras Lugar/PJ" },
+            { k: "faltas", l: "Faltas/PJ" },
+            { k: "amarillas", l: "Amarillas/PJ", accent: "coral" }
+          );
+        }
+
+        head.innerHTML = `<tr>
+          <th class="px-5 py-3 sortable" onclick="sortByColumn('equipo')">Equipo${arrow('equipo')}</th>
+          <th class="px-4 py-3 sortable" onclick="sortByColumn('liga')">Competencia${arrow('liga')}</th>
+          ${cols.map(c => `<th class="px-3 py-3 text-center sortable" onclick="sortByColumn('${c.k}')">${c.l}${arrow(c.k)}</th>`).join("")}
+        </tr>`;
+
+        let allRows = applySort((DATA.tabla_equipos || []).filter(r =>
+          (leagueVal === "ALL" || r.liga === leagueVal) &&
+          (teamVal === "ALL" || r.equipo === teamVal) &&
+          (!q || `${r.equipo} ${r.liga}`.toLowerCase().includes(q))
+        ));
+        let rows = applyLimit(allRows);
+
+        body.innerHTML = rows.length ? rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-bold text-slate-900 whitespace-nowrap">${r.equipo}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.liga}</td>
+            ${cols.map(c => {
+              const val = r[c.k] ?? "-";
+              const cls = c.accent === "cobalt" ? "font-bold text-cobalt-700" : c.accent === "coral" ? "font-bold text-coral-600" : c.bold ? "font-bold text-slate-900" : "text-slate-700";
+              return `<td class="px-3 py-3 text-center font-mono ${cls}">${val}${c.suffix || ""}</td>`;
+            }).join("")}
+          </tr>`).join("") : `<tr><td colspan="${cols.length + 2}" class="p-6 text-center text-slate-500 text-xs">Sin resultados para esos filtros.</td></tr>`;
+
+      } else if (activeExplorer === "porteros") {
+        head.innerHTML = `<tr>
+          <th class="px-5 py-3 sortable" onclick="sortByColumn('portero')">Portero${arrow('portero')}</th>
+          <th class="px-4 py-3 sortable" onclick="sortByColumn('equipo')">Equipo / Liga${arrow('equipo')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('pj')">PJ${arrow('pj')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('atajadas_pj')">Atajadas / PJ${arrow('atajadas_pj')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('goles_rec_pj')">Goles Rec. / PJ${arrow('goles_rec_pj')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('ov25_ataj')">% +2.5 Ataj.${arrow('ov25_ataj')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('ov35_ataj')">% +3.5 Ataj.${arrow('ov35_ataj')}</th>
+        </tr>`;
+
+        let allRows = applySort((DATA.tabla_porteros || []).filter(r =>
+          (leagueVal === "ALL" || r.liga === leagueVal) &&
+          (teamVal === "ALL" || r.equipo === teamVal) &&
+          (!q || `${r.portero} ${r.equipo} ${r.liga}`.toLowerCase().includes(q))
+        ));
+        let rows = applyLimit(allRows);
+
+        body.innerHTML = rows.length ? rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-bold text-slate-900 whitespace-nowrap">${r.portero}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.equipo} <span class="text-xs text-slate-400">· ${r.liga}</span></td>
+            <td class="px-4 py-3 text-center font-mono text-slate-600">${r.pj}</td>
+            <td class="px-4 py-3 text-center font-mono font-bold text-cobalt-700">${r.atajadas_pj}</td>
+            <td class="px-4 py-3 text-center font-mono text-coral-600 font-semibold">${r.goles_rec_pj}</td>
+            <td class="px-4 py-3 text-center font-mono font-bold text-slate-900">${r.ov25_ataj}%</td>
+            <td class="px-4 py-3 text-center font-mono text-slate-700">${r.ov35_ataj}%</td>
+          </tr>`).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-500 text-xs">Sin resultados para esos filtros.</td></tr>`;
+
+      } else {
+        head.innerHTML = `<tr>
+          <th class="px-5 py-3 sortable" onclick="sortByColumn('arbitro')">Árbitro${arrow('arbitro')}</th>
+          <th class="px-4 py-3 sortable" onclick="sortByColumn('liga')">Competencia${arrow('liga')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('pj')">Partidos${arrow('pj')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('faltas_prom')">Faltas / PJ${arrow('faltas_prom')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('amarillas_prom')">Amarillas / PJ${arrow('amarillas_prom')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('rojas_prom')">Rojas / PJ${arrow('rojas_prom')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('ov35_tar')">% +3.5 Tarj.${arrow('ov35_tar')}</th>
+          <th class="px-4 py-3 text-center sortable" onclick="sortByColumn('ov45_tar')">% +4.5 Tarj.${arrow('ov45_tar')}</th>
+        </tr>`;
+
+        let allRows = applySort((DATA.tabla_arbitros || []).filter(r =>
+          (leagueVal === "ALL" || r.liga === leagueVal) &&
+          (!q || `${r.arbitro} ${r.liga}`.toLowerCase().includes(q))
+        ));
+        let rows = applyLimit(allRows);
+
+        body.innerHTML = rows.length ? rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-bold text-slate-900 whitespace-nowrap">${r.arbitro}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.liga}</td>
+            <td class="px-4 py-3 text-center font-mono text-slate-600">${r.pj}</td>
+            <td class="px-4 py-3 text-center font-mono text-slate-800">${r.faltas_prom}</td>
+            <td class="px-4 py-3 text-center font-mono font-bold text-coral-600">${r.amarillas_prom}</td>
+            <td class="px-4 py-3 text-center font-mono text-slate-700">${r.rojas_prom}</td>
+            <td class="px-4 py-3 text-center font-mono font-bold text-cobalt-700">${r.ov35_tar ?? "-"}%</td>
+            <td class="px-4 py-3 text-center font-mono font-bold text-slate-900">${r.ov45_tar ?? "-"}%</td>
+          </tr>`).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-500 text-xs">Sin resultados para esos filtros.</td></tr>`;
+      }
+    }
+
+    document.getElementById("lastUpdateText").textContent = `Actualizado: ${DATA.actualizado || "Hoy"}`;
+    populateRadarTeamDropdown();
+    renderCards();
+    populateTeamDropdown();
+    renderExplorer();
+  </script>
+</body>
+</html>
