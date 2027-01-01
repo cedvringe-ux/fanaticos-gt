@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fanaticos GT — Inteligencia y Estadística de Fútbol Europeo</title>
-  <meta name="description" content="Radar de probabilidades calibradas, métricas por 90 minutos, rendimiento Local/Visita, porteros, córners, pases y árbitros en las 5 grandes ligas y copas UEFA." />
+  <title>Fanaticos GT — Calendario, Radar y Estadística de Fútbol Europeo</title>
+  <meta name="description" content="Calendario interactivo con Match Center, probabilidades calibradas, cuota justa (+EV), splits reales Local/Visita, porteros, córners, pases y árbitros." />
   <meta name="theme-color" content="#1d4ed8" />
 
   <!-- Open Graph / WhatsApp / Telegram Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_GT" />
   <meta property="og:title" content="Fanaticos GT — Inteligencia y Estadística Deportiva" />
-  <meta property="og:description" content="Probabilidades calibradas, promedios p90, splits reales Local/Visita, atajadas, córners y árbitros para las 8 grandes competencias europeas." />
+  <meta property="og:description" content="Match Center por partido, probabilidades calibradas, cuota justa (+EV), splits reales Local/Visita, game logs de jugadores y armador de ticket." />
   <meta property="og:url" content="https://fanaticosgt.pages.dev/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fanaticos GT — Inteligencia y Estadística Deportiva" />
-  <meta name="twitter:description" content="Fútbol europeo analizado a fondo, jornada a jornada." />
+  <meta name="twitter:description" content="Fútbol europeo analizado partido a partido, jornada a jornada." />
 
   <!-- Favicon SVG integrado -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='900' font-size='28'%3EFG%3C/text%3E%3Ccircle cx='52' cy='12' r='6' fill='%23e11d48'/%3E%3C/svg%3E" />
@@ -35,7 +35,7 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            cobalt: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
+            cobalt: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
             coral: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c' },
           }
         }
@@ -62,16 +62,16 @@
       box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.06);
       border-right: 1px solid #f1f5f9;
     }
-    tr.row-hover:hover .sticky-col-cell {
-      background-color: #f8fafc;
-    }
+    tr.row-hover:hover .sticky-col-cell { background-color: #f8fafc; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- NAVBAR -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <a href="#" class="flex items-center gap-2 shrink-0">
         <div class="w-8 h-8 rounded-lg bg-cobalt-700 text-white flex items-center justify-center font-display font-extrabold text-sm tracking-tight">
           FG
@@ -82,93 +82,174 @@
       </a>
 
       <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
-        <a href="#tendencias" class="px-3 py-2 rounded-lg text-cobalt-700 bg-cobalt-50">Radar de Probabilidades</a>
-        <a href="#explorador" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Explorador de Datos</a>
-        <a href="#comunidad" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Comunidad</a>
+        <a href="#calendario" class="px-3 py-2 rounded-lg text-cobalt-700 bg-cobalt-50">Calendario / Partidos</a>
+        <a href="#tendencias" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Radar +EV</a>
+        <a href="#explorador" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Explorador</a>
       </nav>
 
-      <a id="navTelegramBtn" href="#comunidad" class="inline-flex items-center gap-1.5 bg-coral-600 hover:bg-coral-700 text-white text-xs font-bold px-3.5 sm:px-4 py-2 rounded-lg transition shadow-sm shrink-0">
-        <span>Telegram</span>
-      </a>
+      <div class="flex items-center gap-2">
+        <button onclick="openTicketDrawer()" id="navTicketBtn"
+          class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-cobalt-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition shadow-sm shrink-0">
+          <span>Mi Ticket</span>
+          <span id="navTicketBadge" class="px-1.5 py-0.5 rounded bg-coral-600 text-white font-mono text-[11px]">0</span>
+        </button>
+      </div>
     </div>
 
     <!-- Navegación rápida móvil -->
-    <nav class="md:hidden border-t border-slate-100 bg-slate-50/90 px-4 py-1.5 flex items-center justify-around text-xs font-bold text-slate-600">
-      <a href="#tendencias" class="px-3 py-1 rounded-md text-cobalt-700 bg-white shadow-sm">Radar</a>
-      <a href="#explorador" class="px-3 py-1 rounded-md hover:text-slate-900">Explorador</a>
-      <a href="#comunidad" class="px-3 py-1 rounded-md hover:text-slate-900">Comunidad</a>
+    <nav class="md:hidden border-t border-slate-100 bg-slate-50/90 px-3 py-1.5 flex items-center justify-around text-xs font-bold text-slate-600">
+      <a href="#calendario" class="px-2.5 py-1 rounded-md text-cobalt-700 bg-white shadow-sm">Calendario</a>
+      <a href="#tendencias" class="px-2.5 py-1 rounded-md hover:text-slate-900">Radar</a>
+      <a href="#explorador" class="px-2.5 py-1 rounded-md hover:text-slate-900">Explorador</a>
+      <button onclick="openTicketDrawer()" class="px-2.5 py-1 rounded-md text-coral-600 font-extrabold">
+        Ticket (<span id="mobTicketBadge">0</span>)
+      </button>
     </nav>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10 flex-1 w-full">
 
     <!-- HERO -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div class="max-w-3xl space-y-3">
-          <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 leading-[1.08] tracking-tight">
-            Fútbol europeo analizado a fondo, <span class="text-cobalt-700">jornada a jornada.</span>
+        <div class="max-w-3xl space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-0.5 rounded-full bg-cobalt-50 text-cobalt-700 border border-cobalt-100">Match Center · Cuota Justa (+EV) · Splits L/V</span>
+            <span class="text-slate-400" id="lastUpdateText">Cargando...</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-[1.08] tracking-tight">
+            Fútbol europeo analizado a fondo, <span class="text-cobalt-700">partido a partido.</span>
           </h1>
           <p class="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
-            Probabilidades calibradas por varianza y tamaño de muestra, cruces contra el próximo rival, rendimiento exacto Local/Visita, porteros, córners, pases y árbitros.
+            Entra a cualquier partido del calendario para ver el cara a cara exacto (Local en casa vs Visita fuera), jugadores clave, porteros, córners, tarjetas y arma tu ticket con valor esperado.
           </p>
         </div>
-        <div id="heroMetaStats" class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
-          <div class="px-2">
-            <span class="block font-mono text-base sm:text-lg font-extrabold text-cobalt-700" id="statMatches">—</span>
-            <span class="block text-[10px] font-bold uppercase text-slate-500">Partidos</span>
+        <div class="grid grid-cols-4 gap-2 shrink-0 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+          <div class="px-1.5">
+            <span class="block font-mono text-base sm:text-lg font-extrabold text-cobalt-700" id="statCal">—</span>
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Próximos</span>
           </div>
-          <div class="px-2 border-x border-slate-200">
+          <div class="px-1.5 border-l border-slate-200">
+            <span class="block font-mono text-base sm:text-lg font-extrabold text-slate-900" id="statMatches">—</span>
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Jugados</span>
+          </div>
+          <div class="px-1.5 border-l border-slate-200">
             <span class="block font-mono text-base sm:text-lg font-extrabold text-slate-900" id="statPlayers">—</span>
             <span class="block text-[10px] font-bold uppercase text-slate-500">Jugadores</span>
           </div>
-          <div class="px-2">
+          <div class="px-1.5 border-l border-slate-200">
             <span class="block font-mono text-base sm:text-lg font-extrabold text-emerald-700" id="statPicks">—</span>
-            <span class="block text-[10px] font-bold uppercase text-slate-500">Tendencias</span>
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Radar</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 1: RADAR DE PROBABILIDADES Y TENDENCIAS -->
-    <section id="tendencias" class="space-y-5 scroll-mt-24">
+    <!-- ================================================================ -->
+    <!-- SECCIÓN 1: CALENDARIO INTERACTIVO & MATCH CENTER                 -->
+    <!-- ================================================================ -->
+    <section id="calendario" class="space-y-4 scroll-mt-24">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-2">
         <div>
           <h2 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
-            Radar de Probabilidades y Tendencias
+            Calendario de Partidos · Match Center
           </h2>
           <p class="text-sm text-slate-600 mt-0.5">
-            Filtra por jornada próxima, competencia, mercado, equipo o tasa de cumplimiento.
+            Haz clic en cualquier partido para abrir el análisis completo: splits Local/Visita, proyecciones, jugadores clave, porteros y racha reciente.
           </p>
         </div>
-        <div class="text-xs font-semibold text-slate-500" id="lastUpdateText">Cargando actualización...</div>
+        <span id="calCounter" class="text-xs font-semibold text-slate-500">Cargando partidos...</span>
       </div>
 
-      <!-- Barra de Segmentadores del Radar -->
       <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3 shadow-sm">
-        <div class="flex flex-wrap items-center gap-1.5" id="leagueFilters">
-          <button onclick="setLeague('ALL')" data-league="ALL" class="league-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white">Todas (8)</button>
-          <button onclick="setLeague('ENG-Premier League')" data-league="ENG-Premier League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Premier League</button>
-          <button onclick="setLeague('ESP-La Liga')" data-league="ESP-La Liga" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">La Liga</button>
-          <button onclick="setLeague('ITA-Serie A')" data-league="ITA-Serie A" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Serie A</button>
-          <button onclick="setLeague('GER-Bundesliga')" data-league="GER-Bundesliga" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Bundesliga</button>
-          <button onclick="setLeague('FRA-Ligue 1')" data-league="FRA-Ligue 1" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Ligue 1</button>
-          <button onclick="setLeague('EUR-Champions League')" data-league="EUR-Champions League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Champions League</button>
-          <button onclick="setLeague('EUR-Europa League')" data-league="EUR-Europa League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Europa League</button>
-          <button onclick="setLeague('EUR-Conference League')" data-league="EUR-Conference League" class="league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Conference League</button>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="calLeagueFilters">
+          <button onclick="setCalLeague('ALL')" data-cal-league="ALL" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white">Todas</button>
+          <button onclick="setCalLeague('ENG-Premier League')" data-cal-league="ENG-Premier League" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Premier League</button>
+          <button onclick="setCalLeague('ESP-La Liga')" data-cal-league="ESP-La Liga" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">La Liga</button>
+          <button onclick="setCalLeague('ITA-Serie A')" data-cal-league="ITA-Serie A" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Serie A</button>
+          <button onclick="setCalLeague('GER-Bundesliga')" data-cal-league="GER-Bundesliga" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Bundesliga</button>
+          <button onclick="setCalLeague('FRA-Ligue 1')" data-cal-league="FRA-Ligue 1" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Ligue 1</button>
+          <button onclick="setCalLeague('EUR-Champions League')" data-cal-league="EUR-Champions League" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Champions</button>
+          <button onclick="setCalLeague('EUR-Europa League')" data-cal-league="EUR-Europa League" class="cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Europa League</button>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
-          <select id="scheduleFilter" onchange="renderCards()" class="text-xs font-semibold bg-cobalt-50/70 border border-cobalt-200 rounded-lg px-3 py-2 text-cobalt-900 focus:outline-none focus:border-cobalt-600">
-            <option value="ALL">Calendario: Todos</option>
-            <option value="3">Juegan Hoy / ≤ 3 días</option>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+          <select id="calRangeFilter" onchange="renderCalendar()" class="text-xs font-semibold bg-cobalt-50/70 border border-cobalt-200 rounded-lg px-3 py-2 text-cobalt-900 focus:outline-none focus:border-cobalt-600">
+            <option value="3">Próximos 3 días</option>
             <option value="7">Próximos 7 días</option>
             <option value="14">Próximos 14 días</option>
+            <option value="ALL">Todos los partidos programados</option>
+          </select>
+
+          <select id="calSortFilter" onchange="renderCalendar()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="fecha">Ordenar: Por fecha</option>
+            <option value="ov25">Ordenar: Mayor % +2.5 Goles</option>
+            <option value="btts">Ordenar: Mayor % Ambos Anotan</option>
+            <option value="tarj">Ordenar: Más Tarjetas proyectadas</option>
+            <option value="corners">Ordenar: Más Córners proyectados</option>
+          </select>
+
+          <input id="calSearch" type="text" oninput="renderCalendar()" placeholder="Buscar equipo en el calendario..."
+            class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:bg-white focus:outline-none focus:border-cobalt-600" />
+        </div>
+      </div>
+
+      <div id="calendarContainer" class="space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+          Cargando calendario...
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECCIÓN 2: RADAR DE PROBABILIDADES Y VALOR (+EV)                 -->
+    <!-- ================================================================ -->
+    <section id="tendencias" class="space-y-4 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-2">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
+            Radar de Probabilidades y Valor (+EV)
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Ajustado por rival próximo, varianza y tamaño de muestra. Escribe la cuota de tu casa en cualquier tarjeta para detectar valor.
+          </p>
+        </div>
+        <span id="radarCounter" class="text-xs font-semibold text-slate-500">Cargando radar...</span>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Atajos:</span>
+          <button onclick="applyRadarPreset('pronto')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Juegan Pronto (≤ 3d)</button>
+          <button onclick="applyRadarPreset('elite')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-cobalt-50 text-cobalt-700 border border-cobalt-200 hover:bg-cobalt-100 transition">Alta Prob. 80%+</button>
+          <button onclick="applyRadarPreset('alza')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">Racha en Alza ↑</button>
+          <button onclick="applyRadarPreset('tarjetas')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-coral-50 text-coral-700 border border-coral-200 hover:bg-coral-100 transition">Tarjetas Calientes</button>
+          <button onclick="resetRadarFilters()" class="ml-auto text-xs font-bold text-slate-500 hover:text-cobalt-700 px-2 py-1">Limpiar</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100" id="leagueFilters">
+          <button onclick="setLeague('ALL')" data-league="ALL" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white">Todas (8)</button>
+          <button onclick="setLeague('ENG-Premier League')" data-league="ENG-Premier League" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Premier League</button>
+          <button onclick="setLeague('ESP-La Liga')" data-league="ESP-La Liga" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">La Liga</button>
+          <button onclick="setLeague('ITA-Serie A')" data-league="ITA-Serie A" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Serie A</button>
+          <button onclick="setLeague('GER-Bundesliga')" data-league="GER-Bundesliga" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Bundesliga</button>
+          <button onclick="setLeague('FRA-Ligue 1')" data-league="FRA-Ligue 1" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Ligue 1</button>
+          <button onclick="setLeague('EUR-Champions League')" data-league="EUR-Champions League" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Champions</button>
+          <button onclick="setLeague('EUR-Europa League')" data-league="EUR-Europa League" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Europa</button>
+          <button onclick="setLeague('EUR-Conference League')" data-league="EUR-Conference League" class="league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Conference</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+          <select id="scheduleFilter" onchange="renderCards()" class="text-xs font-semibold bg-cobalt-50/70 border border-cobalt-200 rounded-lg px-3 py-2 text-cobalt-900 focus:outline-none focus:border-cobalt-600">
+            <option value="3">Calendario: Hoy / ≤ 3 días</option>
+            <option value="7">Calendario: Próximos 7 días</option>
+            <option value="14">Calendario: Próximos 14 días</option>
+            <option value="ALL">Calendario: Todos</option>
           </select>
 
           <select id="marketFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
             <option value="ALL">Todos los mercados</option>
-            <optgroup label="Jugadores (Titulares / Rotación)">
+            <optgroup label="Jugadores (50'+ min/PJ)">
               <option value="Remates al Arco">Remates al Arco (+0.5)</option>
               <option value="Remates Totales">Remates Totales (+1.5)</option>
               <option value="Entradas">Entradas / Tackles (+1.5)</option>
@@ -186,6 +267,17 @@
             </optgroup>
           </select>
 
+          <input id="radarSearch" type="text" oninput="renderCards()" placeholder="Buscar jugador, equipo o rival..."
+            class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:bg-white focus:outline-none focus:border-cobalt-600" />
+
+          <button onclick="toggleAdvancedRadar()" id="advToggleBtn"
+            class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg px-3 py-2 transition flex items-center justify-center gap-1.5">
+            <span>Más filtros</span>
+            <span id="advToggleIcon">▾</span>
+          </button>
+        </div>
+
+        <div id="advancedRadarPanel" class="hidden pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
           <select id="radarTeamFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
             <option value="ALL">Todos los equipos</option>
           </select>
@@ -204,11 +296,17 @@
             <option value="80">Cumplimiento: 80%+</option>
           </select>
 
+          <select id="formFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
+            <option value="ALL">Forma: Todas</option>
+            <option value="alza">Solo en Alza ↑</option>
+            <option value="estable">Estable →</option>
+          </select>
+
           <select id="sortFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
-            <option value="prob">Ordenar: Mayor Probabilidad</option>
-            <option value="hit">Ordenar: Mayor Cumplimiento</option>
-            <option value="p90">Ordenar: Mayor Promedio</option>
-            <option value="prox">Ordenar: Más Próximos</option>
+            <option value="prob">Orden: Mayor Prob.</option>
+            <option value="hit">Orden: Mayor Cumpl.</option>
+            <option value="p90">Orden: Mayor Prom.</option>
+            <option value="prox">Orden: Más Próximos</option>
           </select>
 
           <select id="radarLimitFilter" onchange="renderCards()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
@@ -218,34 +316,20 @@
             <option value="80">Mostrar: Top 80</option>
           </select>
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <input id="radarSearch" type="text" oninput="renderCards()" placeholder="Buscar jugador, equipo o rival en el radar..."
-            class="w-full sm:w-80 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:bg-white focus:outline-none focus:border-cobalt-600" />
-          <div class="flex items-center gap-3">
-            <span id="radarCounter" class="text-xs font-semibold text-slate-500">Cargando radar...</span>
-            <button onclick="resetRadarFilters()" class="text-xs font-bold text-slate-600 hover:text-cobalt-700 bg-slate-100 hover:bg-cobalt-50 rounded-lg px-3 py-1.5 transition">
-              Limpiar radar
-            </button>
-          </div>
-        </div>
       </div>
 
-      <!-- Grid de Tarjetas -->
-      <div id="cardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-          Cargando base estadística...
-        </div>
-      </div>
+      <div id="cardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
 
-    <!-- SECCIÓN 2: EXPLORADOR INTERACTIVO DE DATOS -->
+    <!-- ================================================================ -->
+    <!-- SECCIÓN 3: EXPLORADOR INTERACTIVO DE DATOS                       -->
+    <!-- ================================================================ -->
     <section id="explorador" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-24">
       <div class="p-5 sm:p-6 border-b border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="font-display text-xl font-extrabold text-slate-900">Explorador de Datos para Armar tus Tickets</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Filtra por competencia, equipo, muestra mínima o condición exacta Local/Visita. Haz clic en cualquier columna para ordenar.</p>
+            <h2 class="font-display text-xl font-extrabold text-slate-900">Explorador de Datos</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Haz clic en cualquier jugador para abrir su historial de los últimos 6 partidos. Clic en encabezados para ordenar.</p>
           </div>
           <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-bold self-start sm:self-auto gap-0.5">
             <button onclick="setExplorerTab('jugadores')" id="exp-jugadores" class="px-3 py-2 rounded-lg bg-white text-cobalt-700 shadow-sm transition">Jugadores p90</button>
@@ -255,7 +339,6 @@
           </div>
         </div>
 
-        <!-- Segmentadores del Explorador -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 pt-1">
           <select id="expLeague" onchange="onExplorerLeagueChange()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-cobalt-600">
             <option value="ALL">Todas las competencias (8)</option>
@@ -280,12 +363,10 @@
             <option value="disciplina">Enfoque: Disciplina</option>
           </select>
 
-          <!-- Selector contextual: Muestra mínima (Jugadores/Porteros/Árbitros) -->
           <select id="expSample" onchange="resetPageAndRender()" class="text-xs font-semibold bg-cobalt-50/60 border border-cobalt-200 rounded-lg px-3 py-2 text-cobalt-900 focus:outline-none focus:border-cobalt-600">
             <option value="45">Min/PJ: 45'+ (Habituales)</option>
           </select>
 
-          <!-- Selector contextual: Condición completa en Equipos -->
           <select id="expVenue" onchange="resetPageAndRender()" class="text-xs font-semibold bg-cobalt-50/60 border border-cobalt-200 rounded-lg px-3 py-2 text-cobalt-900 focus:outline-none focus:border-cobalt-600 hidden">
             <option value="todos">Condición: Global (L+V)</option>
             <option value="local">Solo Local (todas las cols.)</option>
@@ -303,7 +384,7 @@
               <option value="150">150 / pág</option>
               <option value="ALL">Todos</option>
             </select>
-            <button onclick="resetExplorerFilters()" title="Limpiar filtros" class="text-xs font-bold text-slate-600 hover:text-cobalt-700 bg-slate-100 hover:bg-cobalt-50 rounded-lg px-3 py-2 transition shrink-0">
+            <button onclick="resetExplorerFilters()" class="text-xs font-bold text-slate-600 hover:text-cobalt-700 bg-slate-100 hover:bg-cobalt-50 rounded-lg px-3 py-2 transition shrink-0">
               Limpiar
             </button>
           </div>
@@ -311,7 +392,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
           <span id="explorerCounter">Cargando registros...</span>
-          <span id="explorerHint" class="text-[11px] text-slate-400">En móvil: desliza la tabla lateralmente (la columna izquierda queda fija)</span>
+          <span class="text-[11px] text-slate-400">Columna izquierda fija en móvil · Clic en jugador para ver historial</span>
         </div>
       </div>
 
@@ -322,12 +403,11 @@
         </table>
       </div>
 
-      <!-- Paginación del Explorador -->
       <div id="explorerPagination" class="px-5 py-3.5 bg-slate-50/70 border-t border-slate-200 flex items-center justify-between gap-3 text-xs"></div>
     </section>
 
-    <!-- SECCIÓN 3: COMUNIDAD FANATICOS GT -->
-    <section id="comunidad" class="bg-gradient-to-r from-cobalt-800 to-cobalt-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 scroll-mt-24">
+    <!-- COMUNIDAD (se muestra solo si pegas tu link real en TELEGRAM_URL) -->
+    <section id="comunidad" class="hidden bg-gradient-to-r from-cobalt-800 to-cobalt-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex-col md:flex-row items-center justify-between gap-6">
       <div class="space-y-2 max-w-2xl">
         <span class="inline-block px-2.5 py-1 rounded-md bg-white/10 text-cobalt-100 text-xs font-bold uppercase tracking-wider">
           Comunidad Fanaticos GT
@@ -336,11 +416,11 @@
           Recibe los datos clave antes de cada jornada europea
         </h3>
         <p class="text-sm text-cobalt-100/90 leading-relaxed">
-          Compartimos los cruces con mayor probabilidad en las 5 grandes ligas y copas UEFA, junto con el reporte semanal de árbitros.
+          Cruces destacados en las 5 grandes ligas y copas UEFA, más reporte de árbitros.
         </p>
       </div>
       <div class="w-full md:w-auto shrink-0">
-        <a id="ctaTelegramBtn" href="#comunidad"
+        <a id="ctaTelegramBtn" href="#" target="_blank" rel="noopener noreferrer"
           class="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-coral-600 hover:bg-coral-700 text-white font-bold text-sm py-3.5 px-7 rounded-xl transition shadow-md">
           <span>Unirme Gratis a Telegram →</span>
         </a>
@@ -358,17 +438,64 @@
     </div>
   </footer>
 
-  <!-- Archivo generado automáticamente por motor_picks.py (con versionado anti-caché) -->
-  <script src="datos_web.js?v=20261231_144814"></script>
+  <!-- ================================================================ -->
+  <!-- MODAL 1: MATCH CENTER ("TODO LO DEL PARTIDO")                    -->
+  <!-- ================================================================ -->
+  <div id="matchModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeMatchModal()">
+    <div class="bg-white w-full sm:max-w-5xl max-h-[92vh] sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div id="matchModalHeader" class="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3 shrink-0"></div>
+      <div class="px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" id="matchModalTabs">
+        <button onclick="setMatchTab('resumen')" data-mtab="resumen" class="mtab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-cobalt-700 shadow-sm">Resumen & Cuotas</button>
+        <button onclick="setMatchTab('jugadores')" data-mtab="jugadores" class="mtab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Jugadores Clave</button>
+        <button onclick="setMatchTab('porteros')" data-mtab="porteros" class="mtab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Porteros & Árbitro</button>
+        <button onclick="setMatchTab('radar')" data-mtab="radar" class="mtab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Picks del Radar</button>
+      </div>
+      <div id="matchModalBody" class="p-5 overflow-y-auto flex-1 space-y-5 bg-slate-50/60"></div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- MODAL 2: FICHA DEL JUGADOR (GAME LOG ÚLTIMOS 6 PARTIDOS)         -->
+  <!-- ================================================================ -->
+  <div id="playerModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closePlayerModal()">
+    <div class="bg-white w-full sm:max-w-3xl max-h-[88vh] sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div id="playerModalHeader" class="px-5 py-4 bg-cobalt-900 text-white flex items-start justify-between gap-3 shrink-0"></div>
+      <div id="playerModalBody" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- DRAWER: MI TICKET (LOCALSTORAGE + PARLAY +EV + WHATSAPP)         -->
+  <!-- ================================================================ -->
+  <div id="ticketDrawer" class="hidden fixed inset-0 z-[65] bg-slate-900/50 flex justify-end" onclick="if(event.target===this) closeTicketDrawer()">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-display text-lg font-extrabold">Mi Ticket Estadístico</h3>
+          <p class="text-[11px] text-slate-300">Guardado en tu dispositivo · Calcula cuota justa del parlay</p>
+        </div>
+        <button onclick="closeTicketDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div id="ticketDrawerBody" class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50"></div>
+      <div id="ticketDrawerFooter" class="p-4 bg-white border-t border-slate-200 space-y-3 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <!-- Archivo generado automáticamente por motor_picks.py -->
+  <script src="datos_web.js?v=init"></script>
 
   <script>
-    // Si algún día conectas canal de Telegram, pega aquí la URL real y activará ambos botones
+    // Si algún día conectas Telegram, pega aquí la URL real y se habilitará la sección automáticamente
     const TELEGRAM_URL = "";
 
     const HAS_DATA = Boolean(window.DATOS_FANATICOS && Array.isArray(window.DATOS_FANATICOS.tendencias));
     const DATA = window.DATOS_FANATICOS || {
       actualizado: "Sin datos",
-      meta: { partidos: 0, registros_jugadores: 0 },
+      meta: { partidos: 0, partidos_proximos: 0, registros_jugadores: 0 },
+      calendario: [],
       tendencias: [],
       tabla_jugadores: [],
       tabla_equipos: [],
@@ -383,52 +510,856 @@
       arbitros: "pj"
     };
 
+    let calLeague = "ALL";
     let activeLeague = "ALL";
     let activeExplorer = "jugadores";
     let sortCol = DEFAULT_SORT_BY_TAB.jugadores;
     let sortDesc = true;
     let currentPage = 1;
 
-    function setupTelegramLinks() {
-      const navBtn = document.getElementById("navTelegramBtn");
-      const ctaBtn = document.getElementById("ctaTelegramBtn");
+    let currentMatchObj = null;
+    let currentMatchTab = "resumen";
+    let matchSplitMode = "exacto";
+    let matchPlayerMetric = "sot_p90";
+
+    let myTicket = [];
+    try {
+      const saved = localStorage.getItem("fgt_ticket_v1");
+      if (saved) myTicket = JSON.parse(saved) || [];
+    } catch (e) { myTicket = []; }
+
+    const CAL_BY_ID = {};
+    (DATA.calendario || []).forEach(m => { CAL_BY_ID[m.game_id] = m; });
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2200);
+    }
+
+    function setupTelegramSection() {
+      const sec = document.getElementById("comunidad");
+      const cta = document.getElementById("ctaTelegramBtn");
       if (TELEGRAM_URL && TELEGRAM_URL.startsWith("http")) {
-        navBtn.href = TELEGRAM_URL;
-        navBtn.target = "_blank";
-        navBtn.rel = "noopener noreferrer";
-        ctaBtn.href = TELEGRAM_URL;
-        ctaBtn.target = "_blank";
-        ctaBtn.rel = "noopener noreferrer";
-      } else {
-        navBtn.href = "#comunidad";
-        ctaBtn.href = "#comunidad";
+        sec.classList.remove("hidden");
+        sec.classList.add("flex");
+        cta.href = TELEGRAM_URL;
       }
     }
 
-    function getLiveDaysUntil(item) {
-      if (item.prox_iso && /^\d{4}-\d{2}-\d{2}$/.test(item.prox_iso)) {
-        const [y, m, d] = item.prox_iso.split("-").map(Number);
+    function getLiveDaysUntil(isoDate, fallbackDays) {
+      if (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+        const [y, m, d] = isoDate.split("-").map(Number);
         const target = new Date(y, m - 1, d);
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         return Math.round((target - today) / 86400000);
       }
-      const d = Number(item.dias_prox);
-      return Number.isFinite(d) && d < 900 ? d : null;
+      const n = Number(fallbackDays);
+      return Number.isFinite(n) && n < 900 ? n : null;
     }
 
-    function buildMatchBadge(item) {
-      const diff = getLiveDaysUntil(item);
-      if (diff === 0) {
-        return `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">HOY · ${item.partido}</span>`;
+    function formatDayHeading(isoDate, fechaTxt) {
+      const diff = getLiveDaysUntil(isoDate, null);
+      let prefix = "";
+      if (diff === 0) prefix = "HOY · ";
+      else if (diff === 1) prefix = "MAÑANA · ";
+      else if (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+        prefix = dias[new Date(y, m - 1, d).getDay()] + " · ";
       }
-      if (diff === 1) {
-        return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">MAÑANA · ${item.partido}</span>`;
+      return prefix + fechaTxt;
+    }
+
+    function pickBestInitialWindow(items, getIso, getFallback) {
+      for (const days of [3, 7, 14]) {
+        const cnt = items.filter(it => {
+          const d = getLiveDaysUntil(getIso(it), getFallback(it));
+          return d !== null && d >= 0 && d <= days;
+        }).length;
+        if (cnt > 0) return String(days);
       }
-      if (diff !== null && diff > 1 && diff <= 7) {
-        return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${item.partido}</span>`;
+      return "ALL";
+    }
+
+    // =================================================================
+    // MI TICKET
+    // =================================================================
+    function saveTicket() {
+      try { localStorage.setItem("fgt_ticket_v1", JSON.stringify(myTicket)); } catch (e) {}
+      document.getElementById("navTicketBadge").textContent = myTicket.length;
+      document.getElementById("mobTicketBadge").textContent = myTicket.length;
+    }
+
+    function isInTicket(pickId) {
+      return myTicket.some(p => p.id === pickId);
+    }
+
+    function toggleTicketPick(pickObj) {
+      const idx = myTicket.findIndex(p => p.id === pickObj.id);
+      if (idx >= 0) {
+        myTicket.splice(idx, 1);
+        showToast("Eliminado de Mi Ticket");
+      } else {
+        myTicket.push(pickObj);
+        showToast("Agregado a Mi Ticket");
       }
-      return `<span class="text-slate-500">${item.partido}</span>`;
+      saveTicket();
+      renderCards();
+      if (currentMatchObj) renderMatchModalContent();
+      if (!document.getElementById("ticketDrawer").classList.contains("hidden")) renderTicketDrawer();
+    }
+
+    function toggleTicketByRadarId(radarId) {
+      const p = (DATA.tendencias || []).find(x => x.id === radarId);
+      if (!p) return;
+      toggleTicketPick({
+        id: p.id,
+        titulo: `${p.jugador} · ${p.mercado}`,
+        partido: p.partido,
+        liga: p.competencia.replace(/^[A-Z]+-/, ""),
+        prob: Number(p.prob_poisson) || 50,
+        cuota: Number(p.cuota_justa) || Number((100 / Math.max(1, p.prob_poisson)).toFixed(2))
+      });
+    }
+
+    function addMatchMarketToTicket(gameId, mktKey) {
+      const m = CAL_BY_ID[gameId];
+      if (!m) return;
+      const map = {
+        ov25: { label: "Más de 2.5 Goles", prob: m.proy.prob_ov25, cuota: m.proy.cuota_ov25 },
+        btts: { label: "Ambos Anotan (BTTS)", prob: m.proy.prob_btts, cuota: m.proy.cuota_btts },
+        ck85: { label: "Más de 8.5 Córners", prob: m.proy.prob_ck85, cuota: m.proy.cuota_ck85 },
+        tar35: { label: "Más de 3.5 Tarjetas", prob: m.proy.prob_tar35, cuota: m.proy.cuota_tar35 }
+      };
+      const info = map[mktKey];
+      if (!info || !info.prob) return;
+      toggleTicketPick({
+        id: `mc_${gameId}_${mktKey}`,
+        titulo: `${m.local} vs ${m.visita} · ${info.label}`,
+        partido: `${m.local} vs ${m.visita} · ${m.fecha_txt}`,
+        liga: m.liga,
+        prob: info.prob,
+        cuota: info.cuota
+      });
+    }
+
+    function removeTicketIndex(idx) {
+      myTicket.splice(idx, 1);
+      saveTicket();
+      renderTicketDrawer();
+      renderCards();
+      if (currentMatchObj) renderMatchModalContent();
+    }
+
+    function clearTicket() {
+      myTicket = [];
+      saveTicket();
+      renderTicketDrawer();
+      renderCards();
+      if (currentMatchObj) renderMatchModalContent();
+    }
+
+    function openTicketDrawer() {
+      document.getElementById("ticketDrawer").classList.remove("hidden");
+      renderTicketDrawer();
+    }
+
+    function closeTicketDrawer() {
+      document.getElementById("ticketDrawer").classList.add("hidden");
+    }
+
+    function calcParlayEV() {
+      const input = document.getElementById("parlayBookieOdd");
+      const out = document.getElementById("parlayEvResult");
+      if (!input || !out) return;
+      const odd = parseFloat(input.value);
+      if (!odd || odd <= 1.01 || !myTicket.length) {
+        out.innerHTML = "";
+        return;
+      }
+      const pComb = myTicket.reduce((acc, p) => acc * (Math.min(97.5, Math.max(1, p.prob)) / 100), 1);
+      const ev = ((pComb * odd) - 1) * 100;
+      const isPos = ev >= 0;
+      out.innerHTML = `<span class="font-mono font-extrabold ${isPos ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-coral-700 bg-coral-50 border-coral-200'} border px-2 py-0.5 rounded">${isPos ? '+' : ''}${ev.toFixed(1)}% EV ${isPos ? '(Valor)' : '(Cara)'}</span>`;
+    }
+
+    function copyTicketWhatsapp() {
+      if (!myTicket.length) return;
+      const pComb = myTicket.reduce((acc, p) => acc * (p.prob / 100), 1) * 100;
+      const fairComb = (100 / Math.max(0.5, pComb)).toFixed(2);
+      const lines = [
+        `📊 *MI TICKET — FANATICOS GT*`,
+        ...myTicket.map((p, i) => `${i + 1}. *${p.titulo}*\n   ${p.partido} | Prob: ${p.prob}% (Cuota justa @${p.cuota})`),
+        ``,
+        `🎯 Prob. combinada est.: *${pComb.toFixed(1)}%* | Cuota justa parlay: *@${fairComb}*`,
+        `🔗 https://fanaticosgt.pages.dev/`
+      ];
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Ticket copiado para WhatsApp"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Ticket copiado para WhatsApp");
+      }
+    }
+
+    function renderTicketDrawer() {
+      const body = document.getElementById("ticketDrawerBody");
+      const footer = document.getElementById("ticketDrawerFooter");
+
+      if (!myTicket.length) {
+        body.innerHTML = `
+          <div class="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-700">Tu ticket está vacío</p>
+            <p class="text-xs text-slate-500">Pulsa <strong>+ Ticket</strong> en cualquier partido del Match Center o tarjeta del Radar para armar tu combinada y revisar si tiene valor.</p>
+          </div>`;
+        footer.innerHTML = "";
+        return;
+      }
+
+      const matchCounts = {};
+      myTicket.forEach(p => { matchCounts[p.partido] = (matchCounts[p.partido] || 0) + 1; });
+      const hasSameGame = Object.values(matchCounts).some(c => c > 1);
+
+      body.innerHTML = myTicket.map((p, i) => `
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-start justify-between gap-2 shadow-xs">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase text-cobalt-700">${escHtml(p.liga)} · ${escHtml(p.partido)}</span>
+            <p class="text-xs font-extrabold text-slate-900 mt-0.5">${escHtml(p.titulo)}</p>
+            <div class="flex items-center gap-2 mt-1 text-[11px] font-mono">
+              <span class="text-emerald-700 font-bold">Prob: ${p.prob}%</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-slate-600">Justa: @${p.cuota}</span>
+            </div>
+          </div>
+          <button onclick="removeTicketIndex(${i})" class="text-slate-400 hover:text-coral-600 text-xs font-bold px-1.5 py-0.5">✕</button>
+        </div>
+      `).join("") + (hasSameGame ? `
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+          <strong>Nota SGP:</strong> Tienes 2+ selecciones del mismo partido. Las casas ajustan la cuota por correlación entre eventos del mismo juego.
+        </div>` : "");
+
+      const pComb = myTicket.reduce((acc, p) => acc * (p.prob / 100), 1) * 100;
+      const fairComb = (100 / Math.max(0.5, pComb)).toFixed(2);
+
+      footer.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200 text-center">
+          <div>
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Prob. Combinada</span>
+            <span class="font-mono text-base font-extrabold text-cobalt-700">${pComb.toFixed(1)}%</span>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Cuota Justa Parlay</span>
+            <span class="font-mono text-base font-extrabold text-slate-900">@${fairComb}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label class="font-semibold text-slate-600 shrink-0">Cuota de tu casa:</label>
+          <input id="parlayBookieOdd" type="number" step="0.05" min="1.01" placeholder="Ej. ${(Number(fairComb) * 1.1).toFixed(2)}" oninput="calcParlayEV()"
+            class="w-24 font-mono text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-center focus:bg-white focus:outline-none focus:border-cobalt-600" />
+          <div id="parlayEvResult" class="text-[11px] min-w-[95px] text-right"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="copyTicketWhatsapp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition">
+            Copiar WhatsApp
+          </button>
+          <button onclick="clearTicket()" class="bg-slate-100 hover:bg-coral-50 hover:text-coral-700 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">
+            Vaciar Ticket
+          </button>
+        </div>
+      `;
+    }
+
+    // =================================================================
+    // SECCIÓN 1: CALENDARIO INTERACTIVO
+    // =================================================================
+    function setCalLeague(league) {
+      calLeague = league;
+      document.querySelectorAll(".cal-lg-btn").forEach(btn => {
+        const act = btn.dataset.calLeague === league;
+        btn.className = act
+          ? "cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white"
+          : "cal-lg-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100";
+      });
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const box = document.getElementById("calendarContainer");
+      const counter = document.getElementById("calCounter");
+      const rangeVal = document.getElementById("calRangeFilter").value;
+      const sortVal = document.getElementById("calSortFilter").value;
+      const q = (document.getElementById("calSearch").value || "").toLowerCase().trim();
+
+      let list = [...(DATA.calendario || [])].filter(m => {
+        const okLg = calLeague === "ALL" || m.competencia === calLeague;
+        const okQ = !q || `${m.local} ${m.visita} ${m.liga}`.toLowerCase().includes(q);
+        let okRange = true;
+        if (rangeVal !== "ALL") {
+          const maxD = Number(rangeVal);
+          const diff = getLiveDaysUntil(m.fecha, m.dias);
+          okRange = diff !== null && diff >= 0 && diff <= maxD;
+        }
+        return okLg && okQ && okRange;
+      });
+
+      counter.textContent = `${list.length} partidos encontrados`;
+
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No hay partidos en ese rango. Cambia el selector a <strong>Próximos 14 días</strong> o <strong>Todos los partidos programados</strong>.</div>`;
+        return;
+      }
+
+      if (sortVal !== "fecha") {
+        list.sort((a, b) => {
+          if (sortVal === "ov25") return (b.proy.prob_ov25 || 0) - (a.proy.prob_ov25 || 0);
+          if (sortVal === "btts") return (b.proy.prob_btts || 0) - (a.proy.prob_btts || 0);
+          if (sortVal === "tarj") return (b.proy.tarjetas || 0) - (a.proy.tarjetas || 0);
+          if (sortVal === "corners") return (b.proy.corners || 0) - (a.proy.corners || 0);
+          return 0;
+        });
+        box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${list.map(renderCalendarCard).join("")}</div>`;
+        return;
+      }
+
+      const groups = {};
+      list.forEach(m => {
+        if (!groups[m.fecha]) groups[m.fecha] = { fecha: m.fecha, fecha_txt: m.fecha_txt, items: [] };
+        groups[m.fecha].items.push(m);
+      });
+
+      box.innerHTML = Object.values(groups).map(g => {
+        const diff = getLiveDaysUntil(g.fecha, null);
+        const dayBadge = diff === 0
+          ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+          : diff === 1
+          ? "bg-amber-100 text-amber-800 border-amber-200"
+          : "bg-slate-100 text-slate-700 border-slate-200";
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${dayBadge}">${formatDayHeading(g.fecha, g.fecha_txt)}</span>
+              <span class="text-xs text-slate-400 font-semibold">${g.items.length} ${g.items.length === 1 ? 'partido' : 'partidos'}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${g.items.map(renderCalendarCard).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderCalendarCard(m) {
+      const p = m.proy || {};
+      const ovColor = p.prob_ov25 >= 65 ? "text-emerald-700" : "text-slate-900";
+      const bttsColor = p.prob_btts >= 60 ? "text-emerald-700" : "text-slate-900";
+      const tarColor = p.prob_tar35 >= 65 ? "text-coral-600" : "text-slate-900";
+      const ckTxt = p.corners > 0 ? `${p.corners}` : "—";
+
+      return `
+        <article onclick="openMatchModal('${escHtml(m.game_id)}')"
+          class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-cobalt-400 hover:shadow-md transition flex flex-col justify-between gap-3 group">
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded bg-cobalt-50 text-cobalt-700 uppercase">${escHtml(m.liga)}${m.jornada ? ' · J' + escHtml(m.jornada) : ''}</span>
+              <span class="text-slate-400">${escHtml(m.fecha_txt)}</span>
+            </div>
+            <div class="mt-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-base font-extrabold text-slate-900 group-hover:text-cobalt-700 transition">${escHtml(m.local)}</span>
+                <span class="font-mono text-xs font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${p.goles_loc ?? '-'}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-display text-base font-extrabold text-slate-900 group-hover:text-cobalt-700 transition">${escHtml(m.visita)}</span>
+                <span class="font-mono text-xs font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${p.goles_vis ?? '-'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div>
+              <span class="block text-[9px] font-bold uppercase text-slate-500">+2.5 G</span>
+              <span class="font-mono text-xs font-extrabold ${ovColor}">${p.prob_ov25}%</span>
+            </div>
+            <div>
+              <span class="block text-[9px] font-bold uppercase text-slate-500">BTTS</span>
+              <span class="font-mono text-xs font-extrabold ${bttsColor}">${p.prob_btts}%</span>
+            </div>
+            <div>
+              <span class="block text-[9px] font-bold uppercase text-slate-500">Córners</span>
+              <span class="font-mono text-xs font-extrabold text-slate-900">${ckTxt}</span>
+            </div>
+            <div>
+              <span class="block text-[9px] font-bold uppercase text-slate-500">Tarj.</span>
+              <span class="font-mono text-xs font-extrabold ${tarColor}">${p.tarjetas}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-bold text-cobalt-700 pt-0.5">
+            <span>Ver todo del partido</span>
+            <span class="group-hover:translate-x-1 transition">→</span>
+          </div>
+        </article>
+      `;
+    }
+
+    // =================================================================
+    // MATCH CENTER MODAL
+    // =================================================================
+    function openMatchModal(gameId) {
+      const m = CAL_BY_ID[gameId];
+      if (!m) return;
+      currentMatchObj = m;
+      currentMatchTab = "resumen";
+      matchSplitMode = "exacto";
+
+      const hdr = document.getElementById("matchModalHeader");
+      hdr.innerHTML = `
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-cobalt-200">
+            <span class="px-2 py-0.5 rounded bg-white/10 uppercase">${escHtml(m.liga)}${m.jornada ? ' · Jornada ' + escHtml(m.jornada) : ''}</span>
+            <span>${formatDayHeading(m.fecha, m.fecha_txt)}</span>
+            ${m.arbitro ? `<span>· Árbitro: ${escHtml(m.arbitro)}</span>` : ""}
+          </div>
+          <h3 class="font-display text-xl sm:text-2xl font-extrabold leading-tight">
+            ${escHtml(m.local)} <span class="text-slate-400 font-normal text-base">vs</span> ${escHtml(m.visita)}
+          </h3>
+        </div>
+        <button onclick="closeMatchModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+      `;
+
+      updateMatchTabButtons();
+      renderMatchModalContent();
+      document.getElementById("matchModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeMatchModal() {
+      document.getElementById("matchModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+      currentMatchObj = null;
+    }
+
+    function setMatchTab(tab) {
+      currentMatchTab = tab;
+      updateMatchTabButtons();
+      renderMatchModalContent();
+    }
+
+    function setMatchSplitMode(mode) {
+      matchSplitMode = mode;
+      renderMatchModalContent();
+    }
+
+    function setMatchPlayerMetric(metric) {
+      matchPlayerMetric = metric;
+      renderMatchModalContent();
+    }
+
+    function updateMatchTabButtons() {
+      document.querySelectorAll(".mtab-btn").forEach(btn => {
+        const act = btn.dataset.mtab === currentMatchTab;
+        btn.className = act
+          ? "mtab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-cobalt-700 shadow-sm"
+          : "mtab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+      });
+    }
+
+    function findTeamRecord(comp, liga, teamName) {
+      return (DATA.tabla_equipos || []).find(t =>
+        (t.competencia === comp || t.liga === liga) && t.equipo === teamName
+      );
+    }
+
+    function renderFormBadges(ultimosPj) {
+      if (!ultimosPj || !ultimosPj.length) return `<span class="text-xs text-slate-400">Sin registros</span>`;
+      return ultimosPj.map(g => {
+        const [fecha, rival, lv, gf, gc] = g;
+        const res = gf > gc ? "G" : gf === gc ? "E" : "P";
+        const cls = res === "G" ? "bg-emerald-500 text-white" : res === "E" ? "bg-amber-400 text-slate-900" : "bg-coral-500 text-white";
+        return `<span title="${escHtml(fecha)} vs ${escHtml(rival)} (${lv}): ${gf}-${gc}" class="inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-extrabold ${cls}">${res}</span>`;
+      }).join("");
+    }
+
+    function renderMatchModalContent() {
+      const body = document.getElementById("matchModalBody");
+      const m = currentMatchObj;
+      if (!m) return;
+
+      const tLoc = findTeamRecord(m.competencia, m.liga, m.local);
+      const tVis = findTeamRecord(m.competencia, m.liga, m.visita);
+
+      if (currentMatchTab === "resumen") {
+        const p = m.proy || {};
+        const projCards = [
+          { key: "ov25", title: "+2.5 Goles", sub: `Proy: ${p.goles} goles`, prob: p.prob_ov25, cuota: p.cuota_ov25 },
+          { key: "btts", title: "Ambos Anotan", sub: `${p.goles_loc} vs ${p.goles_vis}`, prob: p.prob_btts, cuota: p.cuota_btts },
+          { key: "ck85", title: "+8.5 Córners", sub: p.corners > 0 ? `Proy: ${p.corners} córners` : "Sin datos córners", prob: p.prob_ck85, cuota: p.cuota_ck85 },
+          { key: "tar35", title: "+3.5 Tarjetas", sub: `Proy: ${p.tarjetas} tarj.`, prob: p.prob_tar35, cuota: p.cuota_tar35 },
+        ];
+
+        const sLoc = (tLoc && tLoc.splits) ? (matchSplitMode === "exacto" ? tLoc.splits.local : tLoc.splits.todos) : (tLoc || {});
+        const sVis = (tVis && tVis.splits) ? (matchSplitMode === "exacto" ? tVis.splits.visita : tVis.splits.todos) : (tVis || {});
+
+        const compMetrics = [
+          { k: "pj", l: "Partidos Jugados", suf: "" },
+          { k: "goles", l: "Goles a Favor / PJ", suf: "" },
+          { k: "goles_rec", l: "Goles Recibidos / PJ", suf: "" },
+          { k: "ov25", l: "% Partidos +2.5 Goles", suf: "%" },
+          { k: "btts", l: "% Ambos Anotan", suf: "%" },
+          { k: "remates", l: "Remates Totales / PJ", suf: "" },
+          { k: "sot", l: "Remates al Arco / PJ", suf: "" },
+          { k: "corners_favor", l: "Córners a Favor / PJ", suf: "" },
+          { k: "corners_contra", l: "Córners en Contra / PJ", suf: "" },
+          { k: "entradas_pj", l: "Entradas / PJ", suf: "" },
+          { k: "faltas", l: "Faltas Cometidas / PJ", suf: "" },
+          { k: "amarillas", l: "Amarillas Propias / PJ", suf: "" },
+        ];
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            ${projCards.map(c => {
+              const tid = `mc_${m.game_id}_${c.key}`;
+              const added = isInTicket(tid);
+              const disabled = !c.prob || c.prob <= 0;
+              return `
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between gap-2 shadow-xs">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-slate-500">${c.title}</span>
+                    <div class="flex items-baseline justify-between mt-1">
+                      <span class="font-mono text-xl font-extrabold ${c.prob >= 62 ? 'text-emerald-700' : 'text-cobalt-700'}">${disabled ? '—' : c.prob + '%'}</span>
+                      <span class="font-mono text-xs font-bold text-slate-600">${disabled ? '' : 'Justa @' + c.cuota}</span>
+                    </div>
+                    <span class="block text-[11px] text-slate-500 mt-0.5">${c.sub}</span>
+                  </div>
+                  ${disabled ? '' : `
+                    <button onclick="addMatchMarketToTicket('${escHtml(m.game_id)}','${c.key}')"
+                      class="w-full text-[11px] font-bold py-1.5 rounded-lg transition ${added ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-cobalt-700 hover:text-white text-slate-700'}">
+                      ${added ? '✓ En Mi Ticket' : '+ Agregar al Ticket'}
+                    </button>`}
+                </div>`;
+            }).join("")}
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-display text-base font-extrabold text-slate-900">Comparativa Cara a Cara</h4>
+                <p class="text-xs text-slate-500">
+                  ${matchSplitMode === "exacto"
+                    ? `${escHtml(m.local)} jugando de Local (${sLoc.pj || 0} PJ) vs ${escHtml(m.visita)} jugando de Visita (${sVis.pj || 0} PJ)`
+                    : `Rendimiento global de temporada en ${escHtml(m.liga)}`}
+                </p>
+              </div>
+              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold self-start">
+                <button onclick="setMatchSplitMode('exacto')" class="px-2.5 py-1 rounded-md ${matchSplitMode === 'exacto' ? 'bg-white text-cobalt-700 shadow-xs' : 'text-slate-600'}">Local vs Visita</button>
+                <button onclick="setMatchSplitMode('global')" class="px-2.5 py-1 rounded-md ${matchSplitMode === 'global' ? 'bg-white text-cobalt-700 shadow-xs' : 'text-slate-600'}">Global</button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${compMetrics.map(mt => {
+                const vl = Number(sLoc[mt.k] ?? 0);
+                const vv = Number(sVis[mt.k] ?? 0);
+                const tot = (vl + vv) || 1;
+                const pctL = Math.round((vl / tot) * 100);
+                const pctV = 100 - pctL;
+                return `
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-mono font-extrabold text-cobalt-700 w-16">${vl}${mt.suf}</span>
+                      <span class="text-slate-600 font-semibold text-center flex-1">${mt.l}</span>
+                      <span class="font-mono font-extrabold text-coral-600 w-16 text-right">${vv}${mt.suf}</span>
+                    </div>
+                    <div class="flex h-2 rounded-full overflow-hidden bg-slate-100 gap-0.5">
+                      <div class="bg-cobalt-600 rounded-l-full" style="width:${pctL}%"></div>
+                      <div class="bg-coral-500 rounded-r-full" style="width:${pctV}%"></div>
+                    </div>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${[
+              { name: m.local, side: "Local", rec: tLoc, accent: "text-cobalt-700" },
+              { name: m.visita, side: "Visita", rec: tVis, accent: "text-coral-600" }
+            ].map(team => `
+              <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display font-extrabold text-sm ${team.accent}">${escHtml(team.name)} <span class="text-slate-400 font-normal">(${team.side})</span></span>
+                  <div class="flex items-center gap-1">${renderFormBadges(team.rec?.ultimos_pj)}</div>
+                </div>
+                <div class="divide-y divide-slate-100 text-xs">
+                  ${(team.rec?.ultimos_pj || []).slice().reverse().map(g => {
+                    const [f, riv, lv, gf, gc, rem, sot, ckf, ckc, tarj] = g;
+                    return `
+                      <div class="py-1.5 flex items-center justify-between gap-2">
+                        <div class="truncate">
+                          <span class="text-slate-400 font-mono text-[10px] mr-1">${escHtml(f)}</span>
+                          <span class="font-semibold text-slate-800">${lv === 'L' ? 'vs' : '@'} ${escHtml(riv)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono shrink-0">
+                          <span class="font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-900">${gf}-${gc}</span>
+                          <span class="text-[10px] text-slate-500" title="Remates al arco">${sot} SoT</span>
+                          ${(ckf + ckc) > 0 ? `<span class="text-[10px] text-slate-500" title="Córners partido">${ckf + ckc} CK</span>` : ''}
+                          <span class="text-[10px] text-coral-600" title="Tarjetas partido">${tarj} T</span>
+                        </div>
+                      </div>`;
+                  }).join("") || '<p class="text-xs text-slate-400 py-2">Sin partidos recientes.</p>'}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (currentMatchTab === "jugadores") {
+        const metrics = [
+          { k: "sot_p90", l: "Al Arco p90" },
+          { k: "remates_p90", l: "Remates p90" },
+          { k: "xg_p90", l: "xG p90" },
+          { k: "pases_p90", l: "Pases p90" },
+          { k: "entradas_p90", l: "Entradas p90" },
+          { k: "faltas_p90", l: "Faltas p90" },
+        ];
+        const activeM = metrics.find(x => x.k === matchPlayerMetric) || metrics[0];
+
+        const getTeamPlayers = (eqName) => (DATA.tabla_jugadores || [])
+          .map((row, idx) => ({ ...row, _idx: idx }))
+          .filter(r => (r.competencia === m.competencia || r.liga === m.liga) && r.equipo === eqName && (r.mins || 0) >= 35)
+          .sort((a, b) => (Number(b[activeM.k]) || 0) - (Number(a[activeM.k]) || 0))
+          .slice(0, 8);
+
+        const pLoc = getTeamPlayers(m.local);
+        const pVis = getTeamPlayers(m.visita);
+
+        body.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${metrics.map(mt => `
+              <button onclick="setMatchPlayerMetric('${mt.k}')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${mt.k === activeM.k ? 'bg-cobalt-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                ${mt.l}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${[
+              { name: m.local, list: pLoc, badge: "bg-cobalt-50 text-cobalt-700" },
+              { name: m.visita, list: pVis, badge: "bg-coral-50 text-coral-700" }
+            ].map(col => `
+              <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                  <span class="font-display font-extrabold text-sm text-slate-900">${escHtml(col.name)}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded ${col.badge}">${activeM.l}</span>
+                </div>
+                <div class="divide-y divide-slate-100">
+                  ${col.list.map(pl => `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+                      <button onclick="openPlayerModal(${pl._idx})" class="text-left min-w-0 group">
+                        <span class="block text-xs font-extrabold text-slate-900 group-hover:text-cobalt-700 truncate">${escHtml(pl.jugador)}</span>
+                        <span class="block text-[10px] text-slate-500">${pl.pj} PJ · ${pl.mins}'/PJ · ${pl.goles_p90} G · ${pl.ama_pct}% Ama</span>
+                      </button>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-mono text-sm font-extrabold text-cobalt-700">${pl[activeM.k] ?? 0}</span>
+                        <button onclick="openPlayerModal(${pl._idx})" title="Ver últimos 6 partidos"
+                          class="text-[10px] font-bold px-2 py-1 rounded bg-slate-100 hover:bg-cobalt-100 text-slate-700 hover:text-cobalt-800">
+                          Logs
+                        </button>
+                      </div>
+                    </div>
+                  `).join("") || '<p class="p-4 text-xs text-slate-400">Sin jugadores con >= 35 min/PJ registrados.</p>'}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (currentMatchTab === "porteros") {
+        const gksLoc = (DATA.tabla_porteros || []).filter(g => (g.competencia === m.competencia || g.liga === m.liga) && g.equipo === m.local);
+        const gksVis = (DATA.tabla_porteros || []).filter(g => (g.competencia === m.competencia || g.liga === m.liga) && g.equipo === m.visita);
+        const sLoc = (tLoc && tLoc.splits) ? tLoc.splits.local : (tLoc || {});
+        const sVis = (tVis && tVis.splits) ? tVis.splits.visita : (tVis || {});
+
+        const arbObj = m.arbitro
+          ? (DATA.tabla_arbitros || []).find(a => a.liga === m.liga && a.arbitro.toLowerCase() === m.arbitro.toLowerCase())
+          : null;
+
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${[
+              { team: m.local, opp: m.visita, oppSot: sVis.sot ?? (tVis?.sot || 0), list: gksLoc, label: "Portero Local" },
+              { team: m.visita, opp: m.local, oppSot: sLoc.sot ?? (tLoc?.sot || 0), list: gksVis, label: "Portero Visita" }
+            ].map(col => `
+              <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-display font-extrabold text-sm text-slate-900">${escHtml(col.team)}</span>
+                  <span class="text-[11px] font-bold text-slate-500">${col.label}</span>
+                </div>
+                <p class="text-xs text-slate-600 bg-cobalt-50/70 border border-cobalt-100 rounded-lg px-3 py-2">
+                  El rival (<strong>${escHtml(col.opp)}</strong>) promedia <strong class="font-mono text-cobalt-700">${col.oppSot}</strong> remates al arco por partido en esta condición.
+                </p>
+                ${col.list.map(gk => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-sm text-slate-900">${escHtml(gk.portero)}</span>
+                      <span class="text-xs font-mono text-slate-500">${gk.pj} PJ</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                      <div><span class="block text-[10px] text-slate-500">Ataj/PJ</span><span class="font-mono text-sm font-extrabold text-cobalt-700">${gk.atajadas_pj}</span></div>
+                      <div><span class="block text-[10px] text-slate-500">G.Rec</span><span class="font-mono text-sm font-bold text-coral-600">${gk.goles_rec_pj}</span></div>
+                      <div><span class="block text-[10px] text-slate-500">+2.5</span><span class="font-mono text-sm font-bold text-emerald-700">${gk.ov25_ataj}%</span></div>
+                      <div><span class="block text-[10px] text-slate-500">+3.5</span><span class="font-mono text-sm font-bold text-slate-800">${gk.ov35_ataj}%</span></div>
+                    </div>
+                  </div>
+                `).join("") || '<p class="text-xs text-slate-400">Sin portero con 3+ PJ en esta competencia.</p>'}
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+            <h4 class="font-display font-extrabold text-sm text-slate-900">Árbitro Designado</h4>
+            ${arbObj ? `
+              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="col-span-2 text-left"><span class="block text-[10px] uppercase text-slate-500 font-bold">Árbitro</span><span class="font-extrabold text-slate-900 text-sm">${escHtml(arbObj.arbitro)} (${arbObj.pj} PJ)</span></div>
+                <div><span class="block text-[10px] text-slate-500">Faltas/PJ</span><span class="font-mono font-bold text-sm">${arbObj.faltas_prom}</span></div>
+                <div><span class="block text-[10px] text-slate-500">Amarillas</span><span class="font-mono font-bold text-sm text-coral-600">${arbObj.amarillas_prom}</span></div>
+                <div><span class="block text-[10px] text-slate-500">+3.5 Tarj</span><span class="font-mono font-bold text-sm text-cobalt-700">${arbObj.ov35_tar}%</span></div>
+                <div><span class="block text-[10px] text-slate-500">+4.5 Tarj</span><span class="font-mono font-bold text-sm">${arbObj.ov45_tar}%</span></div>
+              </div>
+            ` : `<p class="text-xs text-slate-500">${m.arbitro ? escHtml(m.arbitro) + ' (sin suficientes partidos previos en esta competencia).' : 'Árbitro aún no publicado en el calendario oficial.'}</p>`}
+          </div>
+        `;
+      } else {
+        const relPicks = (DATA.tendencias || []).filter(t =>
+          t.competencia === m.competencia && (t.equipo === m.local || t.equipo === m.visita)
+        ).sort((a, b) => (b.prob_poisson || 0) - (a.prob_poisson || 0));
+
+        body.innerHTML = relPicks.length
+          ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${relPicks.map(p => buildRadarCardHtml(p, true)).join("")}</div>`
+          : `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">Ninguno de estos dos equipos está en el Top 12 del Radar para esta competencia, pero puedes revisar sus líderes en la pestaña <strong>Jugadores Clave</strong>.</div>`;
+      }
+    }
+
+    // =================================================================
+    // FICHA DEL JUGADOR MODAL (GAME LOGS)
+    // =================================================================
+    function openPlayerModal(idx) {
+      const pl = (DATA.tabla_jugadores || [])[idx];
+      if (!pl) return;
+
+      document.getElementById("playerModalHeader").innerHTML = `
+        <div>
+          <span class="text-[11px] font-bold uppercase text-cobalt-200">${escHtml(pl.equipo)} · ${escHtml(pl.liga)}</span>
+          <h3 class="font-display text-xl font-extrabold mt-0.5">${escHtml(pl.jugador)}</h3>
+          <p class="text-xs text-cobalt-100 mt-0.5">${pl.pj} partidos jugados · Promedio ${pl.mins}' por juego</p>
+        </div>
+        <button onclick="closePlayerModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+      `;
+
+      const logs = pl.logs || [];
+      document.getElementById("playerModalBody").innerHTML = `
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div><span class="block text-[10px] font-bold text-slate-500">Goles p90</span><span class="font-mono text-sm font-extrabold text-slate-900">${pl.goles_p90}</span></div>
+          <div><span class="block text-[10px] font-bold text-slate-500">xG p90</span><span class="font-mono text-sm font-extrabold text-cobalt-700">${pl.xg_p90}</span></div>
+          <div><span class="block text-[10px] font-bold text-slate-500">Rem p90</span><span class="font-mono text-sm font-extrabold text-slate-900">${pl.remates_p90}</span></div>
+          <div><span class="block text-[10px] font-bold text-slate-500">Al Arco</span><span class="font-mono text-sm font-extrabold text-cobalt-700">${pl.sot_p90}</span></div>
+          <div><span class="block text-[10px] font-bold text-slate-500">Entradas</span><span class="font-mono text-sm font-extrabold text-slate-900">${pl.entradas_p90}</span></div>
+          <div><span class="block text-[10px] font-bold text-slate-500">Faltas</span><span class="font-mono text-sm font-extrabold text-coral-600">${pl.faltas_p90}</span></div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-display font-extrabold text-sm text-slate-900">Últimos ${logs.length} partidos registrados</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2">Fecha</th>
+                  <th class="px-3 py-2">Rival</th>
+                  <th class="px-2 py-2 text-center">Min</th>
+                  <th class="px-2 py-2 text-center">Gol</th>
+                  <th class="px-2 py-2 text-center">Asi</th>
+                  <th class="px-2 py-2 text-center">Rem</th>
+                  <th class="px-2 py-2 text-center text-cobalt-700">SoT</th>
+                  <th class="px-2 py-2 text-center">Ent</th>
+                  <th class="px-2 py-2 text-center text-coral-600">Fls</th>
+                  <th class="px-2 py-2 text-center">Ama</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono">
+                ${logs.slice().reverse().map(g => {
+                  const [f, riv, lv, mn, gl, as, rm, st, en, fl, am] = g;
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-3 py-2 text-slate-500 whitespace-nowrap">${escHtml(f)}</td>
+                      <td class="px-3 py-2 font-sans font-semibold text-slate-800 whitespace-nowrap">${lv === 'L' ? 'vs' : '@'} ${escHtml(riv)}</td>
+                      <td class="px-2 py-2 text-center text-slate-600">${mn}'</td>
+                      <td class="px-2 py-2 text-center ${gl > 0 ? 'font-extrabold text-emerald-700' : 'text-slate-400'}">${gl}</td>
+                      <td class="px-2 py-2 text-center ${as > 0 ? 'font-extrabold text-emerald-700' : 'text-slate-400'}">${as}</td>
+                      <td class="px-2 py-2 text-center font-bold text-slate-900">${rm}</td>
+                      <td class="px-2 py-2 text-center font-extrabold ${st > 0 ? 'text-cobalt-700' : 'text-slate-400'}">${st}</td>
+                      <td class="px-2 py-2 text-center text-slate-700">${en}</td>
+                      <td class="px-2 py-2 text-center ${fl >= 2 ? 'font-bold text-coral-600' : 'text-slate-700'}">${fl}</td>
+                      <td class="px-2 py-2 text-center">${am > 0 ? '<span class="inline-block w-2.5 h-3.5 rounded-xs bg-amber-400"></span>' : '—'}</td>
+                    </tr>`;
+                }).join("") || '<tr><td colspan="10" class="p-4 text-center font-sans text-slate-400">Sin historial disponible.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("playerModal").classList.remove("hidden");
+    }
+
+    function closePlayerModal() {
+      document.getElementById("playerModal").classList.add("hidden");
+    }
+
+    // =================================================================
+    // SECCIÓN 2: RADAR DE PROBABILIDADES Y VALOR (+EV)
+    // =================================================================
+    function toggleAdvancedRadar() {
+      const panel = document.getElementById("advancedRadarPanel");
+      const icon = document.getElementById("advToggleIcon");
+      const hidden = panel.classList.toggle("hidden");
+      icon.textContent = hidden ? "▾" : "▴";
+    }
+
+    function applyRadarPreset(preset) {
+      resetRadarFilters(true);
+      if (preset === "pronto") {
+        document.getElementById("scheduleFilter").value = "3";
+        document.getElementById("sortFilter").value = "prob";
+      } else if (preset === "elite") {
+        document.getElementById("scheduleFilter").value = "ALL";
+        document.getElementById("minProbFilter").value = "80";
+        document.getElementById("sortFilter").value = "prob";
+      } else if (preset === "alza") {
+        document.getElementById("scheduleFilter").value = "ALL";
+        document.getElementById("formFilter").value = "alza";
+        document.getElementById("sortFilter").value = "prob";
+      } else if (preset === "tarjetas") {
+        document.getElementById("scheduleFilter").value = "ALL";
+        document.getElementById("marketFilter").value = "Tarjetas";
+        document.getElementById("sortFilter").value = "prob";
+      }
+      renderCards();
     }
 
     function populateRadarTeamDropdown() {
@@ -437,7 +1368,7 @@
       const teams = [...new Set(list.map(r => r.equipo).filter(Boolean))].sort();
       const prev = select.value;
       select.innerHTML = `<option value="ALL">Todos los equipos (${teams.length})</option>` +
-        teams.map(t => `<option value="${t}">${t}</option>`).join("");
+        teams.map(t => `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join("");
       if (teams.includes(prev)) select.value = prev;
     }
 
@@ -446,25 +1377,59 @@
       document.querySelectorAll(".league-btn").forEach(btn => {
         const isAct = btn.dataset.league === league;
         btn.className = isAct
-          ? "league-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white"
-          : "league-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100";
+          ? "league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white"
+          : "league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100";
       });
       populateRadarTeamDropdown();
       renderCards();
     }
 
-    function resetRadarFilters() {
+    function resetRadarFilters(silent) {
       activeLeague = "ALL";
       document.getElementById("scheduleFilter").value = "ALL";
       document.getElementById("marketFilter").value = "ALL";
       document.getElementById("minProbFilter").value = "0";
       document.getElementById("minHitFilter").value = "0";
+      document.getElementById("formFilter").value = "ALL";
       document.getElementById("sortFilter").value = "prob";
       document.getElementById("radarLimitFilter").value = "10";
       document.getElementById("radarSearch").value = "";
-      setLeague("ALL");
+      document.querySelectorAll(".league-btn").forEach(btn => {
+        const isAct = btn.dataset.league === "ALL";
+        btn.className = isAct
+          ? "league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-cobalt-700 text-white"
+          : "league-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100";
+      });
+      populateRadarTeamDropdown();
       document.getElementById("radarTeamFilter").value = "ALL";
-      renderCards();
+      if (!silent) renderCards();
+    }
+
+    function updateCardEV(inputEl, probPct, outId) {
+      const out = document.getElementById(outId);
+      if (!out) return;
+      const odd = parseFloat(inputEl.value);
+      if (!odd || odd <= 1.0) {
+        out.innerHTML = "";
+        return;
+      }
+      const ev = ((probPct / 100) * odd - 1) * 100;
+      const pos = ev >= 0;
+      out.innerHTML = `<span class="px-2 py-0.5 rounded font-mono text-[11px] font-extrabold ${pos ? 'bg-emerald-100 text-emerald-800' : 'bg-coral-100 text-coral-700'}">${pos ? '+' : ''}${ev.toFixed(1)}% EV</span>`;
+    }
+
+    function buildMatchBadge(item) {
+      const diff = getLiveDaysUntil(item.prox_iso, item.dias_prox);
+      let badgeHtml = "";
+      if (diff === 0) badgeHtml = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">HOY · ${escHtml(item.partido)}</span>`;
+      else if (diff === 1) badgeHtml = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">MAÑANA · ${escHtml(item.partido)}</span>`;
+      else if (diff !== null && diff > 1 && diff <= 7) badgeHtml = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escHtml(item.partido)}</span>`;
+      else badgeHtml = `<span class="text-slate-500">${escHtml(item.partido)}</span>`;
+
+      if (item.game_id && CAL_BY_ID[item.game_id]) {
+        return `<button onclick="openMatchModal('${escHtml(item.game_id)}')" class="hover:underline text-left">${badgeHtml}</button>`;
+      }
+      return badgeHtml;
     }
 
     function buildMiniChart(item) {
@@ -519,13 +1484,92 @@
         </div>`;
     }
 
+    function buildRadarCardHtml(p, inModal) {
+      const fair = p.cuota_justa || Number((100 / Math.max(1, p.prob_poisson)).toFixed(2));
+      const added = isInTicket(p.id);
+      const evOutId = `ev_${inModal ? 'm_' : ''}${p.id.replace(/[^a-z0-9_]/gi, "")}`;
+      const formTag = p.forma === "alza"
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">↑ Alza</span>`
+        : p.forma === "baja"
+        ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">↓ Baja</span>`
+        : "";
+      const sampleTag = (p.pj_muestra && p.pj_muestra <= 6)
+        ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">Muestra ${p.pj_muestra} PJ</span>`
+        : "";
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:border-cobalt-300 transition flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-cobalt-50 text-cobalt-700 uppercase">${escHtml(p.competencia.replace(/^[A-Z]+-/, ""))}</span>
+                  ${buildMatchBadge(p)}
+                  ${formTag}
+                  ${sampleTag}
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5 leading-snug">
+                  ${escHtml(p.jugador)} <span class="text-cobalt-700 font-bold">· ${escHtml(p.mercado)}</span>
+                </h3>
+              </div>
+              <div class="text-right shrink-0 bg-cobalt-50 border border-cobalt-200 px-3 py-1.5 rounded-xl">
+                <span class="block text-[10px] font-bold uppercase text-cobalt-700">Prob · Justa</span>
+                <span class="font-mono text-base font-extrabold text-cobalt-700">${p.prob_poisson}%</span>
+                <span class="block font-mono text-[11px] font-bold text-slate-600">@${fair}</span>
+              </div>
+            </div>
+
+            ${buildMiniChart(p)}
+
+            <p class="text-xs text-slate-600 leading-relaxed">${escHtml(p.cruce)}</p>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-100">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">${['Goles Partido','Tarjetas','Córners','Atajadas'].includes(p.categoria) ? 'Prom. / PJ' : 'Promedio p90'}</span>
+                <span class="font-mono text-sm font-bold text-slate-900">${p.p90}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">${p.es_proyeccion ? 'Min. >= Línea' : `Últ. ${p.hit_total} PJ`}</span>
+                <span class="font-mono text-sm font-bold text-emerald-700">${p.hit_count}/${p.hit_total} (${p.hit_pct}%)</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Min. Promedio</span>
+                <span class="font-mono text-sm font-bold text-slate-900">${p.mins}'</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-500">Tu cuota:</span>
+              <input type="number" step="0.05" min="1.01" placeholder="@${(fair * 1.08).toFixed(2)}"
+                oninput="updateCardEV(this, ${p.prob_poisson}, '${evOutId}')"
+                class="w-20 font-mono text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-center focus:bg-white focus:outline-none focus:border-cobalt-600" />
+              <span id="${evOutId}"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${(!inModal && p.game_id && CAL_BY_ID[p.game_id]) ? `
+                <button onclick="openMatchModal('${escHtml(p.game_id)}')"
+                  class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-cobalt-50 text-slate-700 hover:text-cobalt-700 transition">
+                  Ver partido
+                </button>` : ""}
+              <button onclick="toggleTicketByRadarId('${escHtml(p.id)}')"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg transition ${added ? 'bg-emerald-600 text-white' : 'bg-slate-900 hover:bg-cobalt-700 text-white'}">
+                ${added ? '✓ En Ticket' : '+ Ticket'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
     function renderCards() {
       const grid = document.getElementById("cardsGrid");
       const counter = document.getElementById("radarCounter");
 
       if (!HAS_DATA) {
         counter.textContent = "Sin datos cargados";
-        grid.innerHTML = `<div class="col-span-full bg-coral-50 rounded-xl border border-coral-200 p-8 text-center text-sm text-coral-700 font-semibold">No se encontró <code>datos_web.js</code>. Ejecuta <code>motor_picks.py</code> y recarga la página.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-coral-50 rounded-xl border border-coral-200 p-8 text-center text-sm text-coral-700 font-semibold">No se encontró <code>datos_web.js</code>. Ejecuta <code>motor_picks.py</code> y recarga.</div>`;
         return;
       }
 
@@ -534,6 +1578,7 @@
       const teamVal = document.getElementById("radarTeamFilter").value;
       const minProb = Number(document.getElementById("minProbFilter").value) || 0;
       const minHit = Number(document.getElementById("minHitFilter").value) || 0;
+      const formVal = document.getElementById("formFilter").value;
       const sortBy = document.getElementById("sortFilter").value;
       const limit = Number(document.getElementById("radarLimitFilter").value) || 10;
       const q = (document.getElementById("radarSearch").value || "").toLowerCase().trim();
@@ -544,15 +1589,16 @@
         const matchTeam = teamVal === "ALL" || item.equipo === teamVal;
         const matchProb = (Number(item.prob_poisson) || 0) >= minProb;
         const matchHit = (Number(item.hit_pct) || 0) >= minHit;
+        const matchForm = formVal === "ALL" || item.forma === formVal;
         const matchQ = !q || `${item.jugador} ${item.equipo} ${item.partido} ${item.mercado}`.toLowerCase().includes(q);
 
         let matchSched = true;
         if (schedMax !== "ALL") {
           const maxD = Number(schedMax);
-          const diff = getLiveDaysUntil(item);
+          const diff = getLiveDaysUntil(item.prox_iso, item.dias_prox);
           matchSched = diff !== null && diff >= 0 && diff <= maxD;
         }
-        return matchLeague && matchMkt && matchTeam && matchProb && matchHit && matchQ && matchSched;
+        return matchLeague && matchMkt && matchTeam && matchProb && matchHit && matchForm && matchQ && matchSched;
       });
 
       list.sort((a, b) => {
@@ -566,12 +1612,10 @@
               || (Number(b.hit_total) || 0) - (Number(a.hit_total) || 0)
               || (Number(b.prob_poisson) || 0) - (Number(a.prob_poisson) || 0);
         }
-        if (sortBy === "p90") {
-          return (Number(b.p90) || 0) - (Number(a.p90) || 0);
-        }
+        if (sortBy === "p90") return (Number(b.p90) || 0) - (Number(a.p90) || 0);
         if (sortBy === "prox") {
-          const da = getLiveDaysUntil(a);
-          const db = getLiveDaysUntil(b);
+          const da = getLiveDaysUntil(a.prox_iso, a.dias_prox);
+          const db = getLiveDaysUntil(b.prox_iso, b.dias_prox);
           const sa = (da === null || da < 0) ? 999 : da;
           const sb = (db === null || db < 0) ? 999 : db;
           return sa - sb || (Number(b.prob_poisson) || 0) - (Number(a.prob_poisson) || 0);
@@ -583,52 +1627,16 @@
       counter.textContent = `Mostrando ${visible.length} de ${list.length}`;
 
       if (!visible.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No hay registros para esa combinación de filtros. Prueba ampliar el rango de Calendario o limpiar el radar.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No hay registros para esa combinación. Prueba cambiar el Calendario a <strong>Próximos 7 días</strong> o <strong>Todos</strong>.</div>`;
         return;
       }
 
-      grid.innerHTML = visible.map(p => `
-        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-cobalt-300 transition flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                  <span class="px-2 py-0.5 rounded bg-cobalt-50 text-cobalt-700 uppercase">${p.competencia.replace(/^[A-Z]+-/, "")}</span>
-                  ${buildMatchBadge(p)}
-                </div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5 leading-snug">
-                  ${p.jugador} <span class="text-cobalt-700 font-bold">· ${p.mercado}</span>
-                </h3>
-              </div>
-              <div class="text-right shrink-0 bg-cobalt-50 border border-cobalt-200 px-3 py-1.5 rounded-xl">
-                <span class="block text-[10px] font-bold uppercase text-cobalt-700">Prob. Calibrada</span>
-                <span class="font-mono text-base font-extrabold text-cobalt-700">${p.prob_poisson}%</span>
-              </div>
-            </div>
-
-            ${buildMiniChart(p)}
-
-            <p class="text-xs text-slate-600 leading-relaxed">${p.cruce}</p>
-
-            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-              <div>
-                <span class="block text-[10px] font-bold uppercase text-slate-500">${p.mins === 90 && !p.es_proyeccion && ['Goles Partido','Tarjetas','Córners','Atajadas'].includes(p.categoria) ? 'Prom. / PJ' : 'Promedio p90'}</span>
-                <span class="font-mono text-sm font-bold text-slate-900">${p.p90}</span>
-              </div>
-              <div>
-                <span class="block text-[10px] font-bold uppercase text-slate-500">${p.es_proyeccion ? 'Min. >= Línea' : `Últ. ${p.hit_total} PJ`}</span>
-                <span class="font-mono text-sm font-bold text-emerald-700">${p.hit_count}/${p.hit_total} (${p.hit_pct}%)</span>
-              </div>
-              <div>
-                <span class="block text-[10px] font-bold uppercase text-slate-500">Min. Promedio</span>
-                <span class="font-mono text-sm font-bold text-slate-900">${p.mins}'</span>
-              </div>
-            </div>
-          </div>
-        </article>
-      `).join("");
+      grid.innerHTML = visible.map(p => buildRadarCardHtml(p, false)).join("");
     }
 
+    // =================================================================
+    // SECCIÓN 3: EXPLORADOR DE DATOS
+    // =================================================================
     function configureSampleDropdown(tab) {
       const sampleSelect = document.getElementById("expSample");
       const venueSelect = document.getElementById("expVenue");
@@ -685,20 +1693,12 @@
       const teams = [...new Set(filtered.map(r => r.equipo).filter(Boolean))].sort();
       const prev = teamSelect.value;
       teamSelect.innerHTML = `<option value="ALL">Todos los equipos (${teams.length})</option>` +
-        teams.map(t => `<option value="${t}">${t}</option>`).join("");
+        teams.map(t => `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join("");
       if (teams.includes(prev)) teamSelect.value = prev;
     }
 
-    function resetPageAndRender() {
-      currentPage = 1;
-      renderExplorer();
-    }
-
-    function onExplorerLeagueChange() {
-      currentPage = 1;
-      populateTeamDropdown();
-      renderExplorer();
-    }
+    function resetPageAndRender() { currentPage = 1; renderExplorer(); }
+    function onExplorerLeagueChange() { currentPage = 1; populateTeamDropdown(); renderExplorer(); }
 
     function resetExplorerFilters() {
       document.getElementById("expLeague").value = "ALL";
@@ -732,11 +1732,10 @@
     }
 
     function sortByColumn(colKey) {
-      if (sortCol === colKey) {
-        sortDesc = !sortDesc;
-      } else {
+      if (sortCol === colKey) sortDesc = !sortDesc;
+      else {
         sortCol = colKey;
-        sortDesc = (colKey !== "jugador" && colKey !== "equipo" && colKey !== "portero" && colKey !== "arbitro" && colKey !== "liga");
+        sortDesc = !["jugador", "equipo", "portero", "arbitro", "liga"].includes(colKey);
       }
       currentPage = 1;
       renderExplorer();
@@ -842,7 +1841,8 @@
         </tr>`;
 
         const bypassSample = q.length > 0 && minSample > 0;
-        let allRows = applySort((DATA.tabla_jugadores || []).filter(r =>
+        const indexedPlayers = (DATA.tabla_jugadores || []).map((r, i) => ({ ...r, _idx: i }));
+        let allRows = applySort(indexedPlayers.filter(r =>
           (leagueVal === "ALL" || r.liga === leagueVal) &&
           (teamVal === "ALL" || r.equipo === teamVal) &&
           (bypassSample || (Number(r.mins) || 0) >= minSample) &&
@@ -851,9 +1851,11 @@
         let rows = paginateRows(allRows, bypassSample);
 
         body.innerHTML = rows.length ? rows.map(r => `
-          <tr class="row-hover hover:bg-slate-50">
-            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[160px] sm:max-w-none truncate" title="${r.jugador}">${r.jugador}</td>
-            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.equipo} <span class="text-xs text-slate-400">· ${r.liga}</span></td>
+          <tr onclick="openPlayerModal(${r._idx})" class="row-hover hover:bg-slate-50 cursor-pointer">
+            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 hover:text-cobalt-700 whitespace-nowrap sticky-col-cell max-w-[160px] sm:max-w-none truncate" title="Ver historial de ${escHtml(r.jugador)}">
+              ${escHtml(r.jugador)}
+            </td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escHtml(r.equipo)} <span class="text-xs text-slate-400">· ${escHtml(r.liga)}</span></td>
             ${cols.map(c => {
               const val = r[c.k] ?? "-";
               const cls = c.accent === "cobalt" ? "font-bold text-cobalt-700" : c.accent === "coral" ? "font-semibold text-coral-600" : c.bold ? "font-bold text-slate-900" : "text-slate-700";
@@ -862,7 +1864,7 @@
           </tr>`).join("") : `<tr><td colspan="${cols.length + 2}" class="p-6 text-center text-slate-500 text-xs">Sin resultados para esos filtros.</td></tr>`;
 
       } else if (activeExplorer === "equipos") {
-        const condTag = venueVal === "local" ? " (Local)" : venueVal === "visita" ? " (Visita)" : "";
+        const condTag = venueVal === "local" ? " (L)" : venueVal === "visita" ? " (V)" : "";
 
         let cols = [{ k: "pj", l: `PJ${condTag}` }];
         if (viewVal === "ALL" || viewVal === "ataque") {
@@ -872,19 +1874,19 @@
             { k: "btts", l: `% BTTS${condTag}`, suffix: "%" },
             { k: "remates", l: "Remates/PJ" },
             { k: "sot", l: "Al Arco/PJ" },
-            { k: "corners_favor", l: "Córners Fav/PJ", bold: true }
+            { k: "corners_favor", l: "Córners Fav", bold: true }
           );
         }
         if (viewVal === "ALL" || viewVal === "defensa") {
           cols.push(
-            { k: "goles_rec", l: `Goles Rec/PJ${condTag}`, accent: "coral" },
-            { k: "corners_contra", l: "Córners Con/PJ" },
+            { k: "goles_rec", l: `G. Rec/PJ${condTag}`, accent: "coral" },
+            { k: "corners_contra", l: "Córners Con" },
             { k: "entradas_pj", l: "Entradas/PJ", bold: true }
           );
         }
         if (viewVal === "ALL" || viewVal === "disciplina") {
           cols.push(
-            { k: "fueras_pj", l: "Fueras Lug/PJ" },
+            { k: "fueras_pj", l: "Fueras Lug" },
             { k: "faltas", l: "Faltas/PJ" },
             { k: "amarillas", l: "Amarillas/PJ", accent: "coral" }
           );
@@ -911,10 +1913,10 @@
 
         body.innerHTML = rows.length ? rows.map(r => `
           <tr class="row-hover hover:bg-slate-50">
-            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[155px] sm:max-w-none truncate" title="${r.equipo}">${r.equipo}</td>
+            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[155px] sm:max-w-none truncate" title="${escHtml(r.equipo)}">${escHtml(r.equipo)}</td>
             <td class="px-4 py-3 text-slate-600 whitespace-nowrap">
-              <span>${r.liga}</span>
-              ${r.prox_partido && r.prox_partido !== "Sin fecha" ? `<span class="block text-[11px] font-semibold text-cobalt-700">Próx: ${r.prox_partido}</span>` : ""}
+              <span>${escHtml(r.liga)}</span>
+              ${r.prox_partido && r.prox_partido !== "Sin fecha" ? `<span class="block text-[11px] font-semibold text-cobalt-700">Próx: ${escHtml(r.prox_partido)}</span>` : ""}
             </td>
             ${cols.map(c => {
               const val = r[c.k] ?? "-";
@@ -945,8 +1947,8 @@
 
         body.innerHTML = rows.length ? rows.map(r => `
           <tr class="row-hover hover:bg-slate-50">
-            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[160px] sm:max-w-none truncate" title="${r.portero}">${r.portero}</td>
-            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.equipo} <span class="text-xs text-slate-400">· ${r.liga}</span></td>
+            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[160px] sm:max-w-none truncate">${escHtml(r.portero)}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escHtml(r.equipo)} <span class="text-xs text-slate-400">· ${escHtml(r.liga)}</span></td>
             <td class="px-4 py-3 text-center font-mono text-slate-600">${r.pj}</td>
             <td class="px-4 py-3 text-center font-mono font-bold text-cobalt-700">${r.atajadas_pj}</td>
             <td class="px-4 py-3 text-center font-mono text-coral-600 font-semibold">${r.goles_rec_pj}</td>
@@ -976,8 +1978,8 @@
 
         body.innerHTML = rows.length ? rows.map(r => `
           <tr class="row-hover hover:bg-slate-50">
-            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[160px] sm:max-w-none truncate" title="${r.arbitro}">${r.arbitro}</td>
-            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.liga}</td>
+            <td class="px-4 sm:px-5 py-3 font-bold text-slate-900 whitespace-nowrap sticky-col-cell max-w-[160px] sm:max-w-none truncate">${escHtml(r.arbitro)}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escHtml(r.liga)}</td>
             <td class="px-4 py-3 text-center font-mono text-slate-600">${r.pj}</td>
             <td class="px-4 py-3 text-center font-mono text-slate-800">${r.faltas_prom}</td>
             <td class="px-4 py-3 text-center font-mono font-bold text-coral-600">${r.amarillas_prom}</td>
@@ -988,13 +1990,29 @@
       }
     }
 
-    setupTelegramLinks();
+    // Cerrar modales con ESC en orden de capa (arriba -> abajo)
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("ticketDrawer").classList.contains("hidden")) { closeTicketDrawer(); return; }
+      if (!document.getElementById("playerModal").classList.contains("hidden")) { closePlayerModal(); return; }
+      if (!document.getElementById("matchModal").classList.contains("hidden")) { closeMatchModal(); return; }
+    });
+
+    setupTelegramSection();
+    saveTicket();
     document.getElementById("lastUpdateText").textContent = HAS_DATA ? `Actualizado: ${DATA.actualizado}` : "Error de carga";
+
     if (HAS_DATA) {
+      document.getElementById("statCal").textContent = (DATA.calendario?.length || 0).toLocaleString("es-GT");
       document.getElementById("statMatches").textContent = (DATA.meta?.partidos || 0).toLocaleString("es-GT");
       document.getElementById("statPlayers").textContent = (DATA.tabla_jugadores?.length || 0).toLocaleString("es-GT");
       document.getElementById("statPicks").textContent = (DATA.tendencias?.length || 0).toLocaleString("es-GT");
     }
+
+    document.getElementById("calRangeFilter").value = pickBestInitialWindow(DATA.calendario || [], m => m.fecha, m => m.dias);
+    document.getElementById("scheduleFilter").value = pickBestInitialWindow(DATA.tendencias || [], t => t.prox_iso, t => t.dias_prox);
+
+    renderCalendar();
     configureSampleDropdown("jugadores");
     populateRadarTeamDropdown();
     renderCards();
